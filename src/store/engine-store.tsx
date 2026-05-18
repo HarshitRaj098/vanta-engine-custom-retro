@@ -108,15 +108,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     if (state.isBooted) {
       const interval = setInterval(() => {
         dispatch({ type: 'TICK_SYSTEM' });
-        
-        // Random operational events
-        if (Math.random() > 0.8) {
-           dispatch({ type: 'ADD_EVENT', event: { 
-             type: 'core:telemetry', 
-             payload: { load: Math.random() * 100 },
-             severity: 'info'
-           }});
-        }
       }, 1000);
       return () => clearInterval(interval);
     }
@@ -142,7 +133,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info'
     }});
 
-    // Simulate mechanical boot sequence for process
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
@@ -150,13 +140,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         cpuUsage: 2 + Math.random() * 10
       } });
       dispatch({ type: 'ADD_LOG', pid, log: `[VANTACORE] Subsystem Bound: ${name} (PID:${pid})`, stream: 'stdout' });
-      if (newProc.port) {
-        dispatch({ type: 'ADD_EVENT', event: { 
-          type: 'network:port_open', 
-          payload: { pid, port: newProc.port },
-          severity: 'info'
-        }});
-      }
     }, 1200);
   }, []);
 
@@ -196,27 +179,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }});
   }, []);
 
-  const applyPreset = useCallback((preset: string) => {
-    dispatch({ type: 'SET_PRESET', preset });
-    dispatch({ type: 'ADD_EVENT', event: { 
-      type: 'system:preset_load', 
-      payload: { preset },
-      severity: 'info' 
-    }});
-
-    // Preset Orchestration
-    if (preset === 'web') {
-      spawn('service', 'API_CORE');
-      setTimeout(() => spawn('surface', 'UI_NODE'), 1000);
-      setTimeout(() => spawn('execution', 'STORAGE_FS'), 2000);
-      setMode('build');
-    } else if (preset === 'sec') {
-      spawn('network', 'V_FIREWALL');
-      spawn('automation', 'SCAN_DAEMON');
-      setMode('network');
-    }
-  }, [spawn, setMode]);
-
   const executeCommand = useCallback((cmd: string) => {
     const parts = cmd.toLowerCase().trim().split(' ');
     const action = parts[0];
@@ -225,13 +187,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     switch(action) {
       case 'spawn':
         const type = args[0] as SubsystemType;
-        const name = args[1] || `${type.toUpperCase()}_CORE`;
         if (['service', 'automation', 'network', 'execution', 'surface'].includes(type)) {
-          spawn(type, name);
+          spawn(type, args[1] || `${type.toUpperCase()}_CORE`);
         }
-        break;
-      case 'preset':
-        if (args[0]) applyPreset(args[0]);
         break;
       case 'mode':
         const mode = args[0] as OperationalMode;
@@ -249,12 +207,12 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         break;
       default:
         dispatch({ type: 'ADD_EVENT', event: { 
-          type: 'system:error', 
+          type: 'subsystem:error', 
           payload: { message: `CORE_INVALID_SIGNAL: ${action}` },
           severity: 'error'
         }});
     }
-  }, [spawn, kill, setMode, applyPreset, state.activeProcessId, state.processes]);
+  }, [spawn, kill, setMode, state.activeProcessId]);
 
   return (
     <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, dispatch }}>
