@@ -1,9 +1,9 @@
+
 "use client"
 
 import React, { useEffect, useState } from 'react';
 import { useEngine } from '@/store/engine-store';
 import { Activity, Cpu, Database, Gauge, Shield, Zap } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
 export const TelemetryMatrix = () => {
