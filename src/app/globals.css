@@ -43,7 +43,7 @@
   @apply bg-transparent;
 }
 .terminal-scroll::-webkit-scrollbar-thumb {
-  @apply bg-primary/10 rounded-full;
+  @apply bg-primary/10 rounded-sm;
 }
 
 .crt-overlay {
@@ -52,22 +52,22 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.02) 50%),
-              linear-gradient(90deg, rgba(255, 0, 0, 0.002), rgba(0, 255, 0, 0.001), rgba(0, 0, 255, 0.002));
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.01) 50%),
+              linear-gradient(90deg, rgba(255, 0, 0, 0.001), rgba(0, 255, 0, 0.0005), rgba(0, 0, 255, 0.001));
   background-size: 100% 3px, 3px 100%;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.02;
+  opacity: 0.01;
 }
 
 .scanline {
   width: 100%;
   height: 60px;
   z-index: 9998;
-  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.005) 50%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.002) 50%, transparent 100%);
   position: fixed;
   top: 0;
-  animation: scanline 20s linear infinite;
+  animation: scanline 30s linear infinite;
   pointer-events: none;
   opacity: 0.01;
 }
@@ -86,7 +86,7 @@
 }
 
 .text-tactical {
-  @apply font-medium uppercase tracking-[0.2em] text-[8px] text-muted-foreground/60;
+  @apply font-bold uppercase tracking-[0.3em] text-[8px] text-muted-foreground/30;
 }
 
 .text-code-tactical {

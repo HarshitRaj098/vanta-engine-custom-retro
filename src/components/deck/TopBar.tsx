@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Clock, Cpu, Database, Activity } from 'lucide-react';
+import { Clock, Cpu, Database, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const TopBar = () => {
@@ -20,25 +20,25 @@ export const TopBar = () => {
     <header className="h-8 border-b border-white/[0.03] flex items-center justify-between px-4 bg-black/95 relative z-50 shrink-0">
       <div className="flex items-center gap-12">
         <div className="flex items-center gap-3 group">
-          <div className="w-2.5 h-2.5 rounded-full border border-primary/10 flex items-center justify-center bg-primary/[0.02]">
+          <div className="w-2.5 h-2.5 rounded-sm border border-primary/20 flex items-center justify-center bg-primary/[0.02]">
              <div className={cn(
-               "w-1 h-1 rounded-full",
-               state.registry.coreHealth > 80 ? "bg-primary animate-pulse" : "bg-yellow-500"
+               "w-1 h-1 rounded-sm",
+               state.registry.coreHealth > 80 ? "bg-primary animate-pulse" : "bg-yellow-500/60"
              )} />
           </div>
-          <h1 className="text-[9px] font-bold tracking-[0.3em] uppercase text-white/40 group-hover:text-white/60 transition-colors">
+          <h1 className="text-[9px] font-bold tracking-[0.3em] uppercase text-white/30 group-hover:text-white/50 transition-colors">
             {state.registry.machineId}
           </h1>
         </div>
 
-        <div className="flex items-center gap-8 text-[7px] font-code uppercase tracking-widest text-muted-foreground/30">
+        <div className="flex items-center gap-8 text-[7px] font-code uppercase tracking-widest text-muted-foreground/20">
           <div className="flex items-center gap-2">
-            <Cpu className="w-2.5 h-2.5 opacity-20" />
-            <span>LOAD <span className="text-white/40 ml-1">{load.toFixed(1)}%</span></span>
+            <Cpu className="w-2.5 h-2.5 opacity-10" />
+            <span>LOAD <span className="text-white/30 ml-1">{load.toFixed(1)}%</span></span>
           </div>
           <div className="flex items-center gap-2">
-            <Database className="w-2.5 h-2.5 opacity-20" />
-            <span>MEM <span className="text-white/40 ml-1">{256 + Object.keys(state.processes).length * 12}MB</span></span>
+            <Database className="w-2.5 h-2.5 opacity-10" />
+            <span>MEM <span className="text-white/30 ml-1">{256 + Object.keys(state.processes).length * 12}MB</span></span>
           </div>
         </div>
       </div>
@@ -51,11 +51,11 @@ export const TopBar = () => {
           </div>
           
           <div className="flex items-center gap-2">
-             <div className={cn(
-               "w-1 h-1 rounded-full",
-               state.registry.signalLock ? "bg-primary/20" : "bg-destructive/20"
+             <Shield className={cn(
+               "w-2.5 h-2.5 opacity-20",
+               state.registry.signalLock ? "text-primary" : "text-destructive"
              )} />
-             <span className="text-[7px] font-bold tracking-[0.2em] text-muted-foreground/20">SIGNAL OK</span>
+             <span className="text-[7px] font-bold tracking-[0.2em] text-muted-foreground/10">READY</span>
           </div>
         </div>
       </div>

@@ -1,11 +1,11 @@
-export type SubsystemType = 'service' | 'automation' | 'network' | 'execution' | 'surface';
+export type UnitType = 'service' | 'automation' | 'network' | 'execution' | 'surface';
 
 export type OperationalMode = 'build' | 'system' | 'network' | 'terminal' | 'diagnostics';
 
 export interface VantaProcess {
   pid: string;
   name: string;
-  type: SubsystemType;
+  type: UnitType;
   status: 'initializing' | 'running' | 'stopping' | 'stopped' | 'error';
   stdout: string[];
   stderr: string[];
@@ -18,10 +18,10 @@ export interface VantaProcess {
 }
 
 export type VantaEventType = 
-  | 'subsystem:spawn' 
-  | 'subsystem:exit' 
-  | 'subsystem:error'
-  | 'subsystem:crash'
+  | 'unit:spawn' 
+  | 'unit:exit' 
+  | 'unit:error'
+  | 'unit:crash'
   | 'terminal:signal' 
   | 'core:telemetry' 
   | 'ai:diagnostic' 
@@ -48,20 +48,17 @@ export interface MachineSnapshot {
   mode: OperationalMode;
   processes: Array<{
     name: string;
-    type: SubsystemType;
+    type: UnitType;
   }>;
 }
 
-/**
- * MachineRegistry tracks the single source of truth for the environment.
- */
 export interface MachineRegistry {
   machineId: string;
   os: string;
   kernelVersion: string;
   uptime: number;
   coreTemp: number;
-  coreHealth: number; // 0-100
+  coreHealth: number;
   signalLock: boolean;
   activePreset: string | null;
   snapshots: MachineSnapshot[];

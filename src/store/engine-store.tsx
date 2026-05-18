@@ -1,8 +1,7 @@
-
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
-import { VantaProcess, SubsystemType, VantaEvent, VantaEventType, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
+import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 type Action =
   | { type: 'BOOT_SYSTEM'; restoredState?: Partial<MachineState> }
@@ -85,7 +84,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
            workspace: state.registry.machineId,
            timestamp: Date.now(),
            type: 'core:governance_alert',
-           payload: { message: 'PROCESS_LIMIT_REACHED' },
+           payload: { message: 'UNIT_LIMIT_REACHED' },
            severity: 'warning'
          };
          return { ...state, events: [govEvent, ...state.events].slice(0, MAX_EVENT_LOGS) };
@@ -179,7 +178,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
 
 const EngineContext = createContext<{
   state: MachineState;
-  spawn: (type: SubsystemType, name: string) => void;
+  spawn: (type: UnitType, name: string) => void;
   kill: (pid: string) => void;
   setActive: (pid: string) => void;
   setMode: (mode: OperationalMode) => void;
@@ -201,7 +200,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [state.isBooted]);
 
-  const spawn = useCallback((type: SubsystemType, name: string) => {
+  const spawn = useCallback((type: UnitType, name: string) => {
     const pid = Math.random().toString(36).substr(2, 4).toUpperCase();
     const newProc: VantaProcess = {
       pid,
@@ -219,8 +218,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     
     dispatch({ type: 'ADD_PROCESS', process: newProc });
     dispatch({ type: 'ADD_EVENT', event: { 
-      source: 'subsystem.supervisor',
-      type: 'subsystem:spawn', 
+      source: 'unit.supervisor',
+      type: 'unit:spawn', 
       payload: { pid, type, name },
       severity: 'info'
     }});
@@ -231,8 +230,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         memoryUsage: 15 + Math.random() * 40,
         cpuUsage: 1 + Math.random() * 5
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit attached: ${name} (PID:${pid})`, stream: 'stdout' });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Resource calibration complete.`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit attached: ${name} (ID:${pid})`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Operational calibration complete.`, stream: 'stdout' });
     }, 450);
   }, []);
 
@@ -241,8 +240,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     if (!proc) return;
     dispatch({ type: 'UPDATE_PROCESS', pid, updates: { status: 'stopping' } });
     dispatch({ type: 'ADD_EVENT', event: { 
-      source: 'subsystem.supervisor',
-      type: 'subsystem:exit', 
+      source: 'unit.supervisor',
+      type: 'unit:exit', 
       payload: { pid, name: proc.name },
       severity: 'warning'
     }});
@@ -300,7 +299,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     
     switch(action) {
       case 'spawn':
-        const type = args[0] as SubsystemType;
+        const type = args[0] as UnitType;
         if (['service', 'automation', 'network', 'execution', 'surface'].includes(type)) {
           spawn(type, (args[1] || `${type.toUpperCase()}_UNIT`).toUpperCase());
         }
@@ -340,7 +339,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       default:
         dispatch({ type: 'ADD_EVENT', event: { 
           source: 'core.router',
-          type: 'subsystem:error', 
+          type: 'unit:error', 
           payload: { message: `UNKNOWN_COMMAND: ${action}` },
           severity: 'error'
         }});

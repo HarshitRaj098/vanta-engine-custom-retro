@@ -2,11 +2,11 @@
 
 import React from 'react';
 import { useEngine } from '@/store/engine-store';
-import { SubsystemManager } from './SubsystemManager';
+import { UnitManager } from './UnitManager';
 import { NetworkTopology } from './NetworkTopology';
 import { TelemetryMatrix } from './TelemetryMatrix';
 import { DiagnosticCore } from './DiagnosticCore';
-import { Monitor, Box, Shield, Database, Radio } from 'lucide-react';
+import { Monitor, Shield, Database, Radio } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const MainWorkspace = () => {
@@ -21,18 +21,18 @@ export const MainWorkspace = () => {
                 <div className="vanta-panel-header">
                    <div className="flex items-center gap-2">
                       <div className="w-1 h-1 rounded-full bg-primary/40" />
-                      <span className="text-tactical">Environment Preview</span>
+                      <span className="text-tactical">Operational Preview</span>
                    </div>
                 </div>
                 <div className="flex-1 flex flex-col items-center justify-center bg-black/10">
                    <Monitor className="w-8 h-8 text-white/[0.02] mb-4" />
                    <div className="text-center opacity-10">
-                     <p className="text-tactical">Awaiting Stream</p>
+                     <p className="text-tactical">Stream Offline</p>
                    </div>
                 </div>
              </div>
              <div className="w-[300px]">
-                <SubsystemManager />
+                <UnitManager />
              </div>
           </div>
         );
@@ -41,7 +41,7 @@ export const MainWorkspace = () => {
           <div className="h-full flex p-4 gap-4 overflow-hidden animate-in fade-in duration-500">
             <div className="w-[300px] flex flex-col gap-4">
                <TelemetryMatrix />
-               <SubsystemManager />
+               <UnitManager />
             </div>
             <div className="flex-1 flex flex-col gap-4 overflow-hidden">
               <div className="flex-1 vanta-panel p-6 flex flex-col overflow-hidden">
@@ -50,13 +50,13 @@ export const MainWorkspace = () => {
                        <Database className="w-3 h-3 text-muted-foreground/40" />
                        <span className="text-tactical">Machine Registry</span>
                     </div>
-                    <span className="text-[7px] font-code opacity-10 uppercase">States: {state.registry.snapshots?.length || 0}</span>
+                    <span className="text-[7px] font-code opacity-10 uppercase">Snapshots: {state.registry.snapshots?.length || 0}</span>
                  </div>
                  <div className="space-y-3 flex-1 overflow-auto terminal-scroll pr-2">
                     {(state.registry.snapshots || []).map(s => (
                        <div key={s.id} className="p-3 bg-white/[0.01] border border-white/[0.02] rounded-sm hover:border-primary/20 transition-all group">
                           <div className="flex justify-between items-start mb-2">
-                             <span className="text-[9px] font-bold text-white/40">{s.name}</span>
+                             <span className="text-[10px] font-bold text-white/40">{s.name}</span>
                              <span className="text-[7px] font-code opacity-10">{s.id}</span>
                           </div>
                           <div className="flex gap-2">
@@ -85,11 +85,11 @@ export const MainWorkspace = () => {
               <div className="vanta-panel-header">
                 <div className="flex items-center gap-2">
                    <Radio className="w-3 h-3 text-muted-foreground/40" />
-                   <h2 className="text-tactical">Traffic</h2>
+                   <h2 className="text-tactical">Network Bus</h2>
                 </div>
               </div>
               <div className="flex-1 overflow-auto p-4 font-code text-[8px] text-muted-foreground/20 space-y-2 terminal-scroll">
-                {state.events.filter(e => e.source.includes('network') || e.source.includes('subsystem')).slice(0, 20).map((e, i) => (
+                {state.events.filter(e => e.source.includes('network') || e.source.includes('unit')).slice(0, 20).map((e, i) => (
                   <div key={i} className="flex justify-between border-b border-white/[0.01] pb-1">
                     <span className="truncate opacity-40">{e.type}</span>
                     <span className={cn(
@@ -108,15 +108,16 @@ export const MainWorkspace = () => {
         return (
           <div className="h-full flex p-4 gap-4 overflow-hidden animate-in fade-in duration-500">
             <div className="flex-1 vanta-panel flex flex-col items-center justify-center bg-black/10 relative">
-              <Box className="w-10 h-10 mb-6 text-white/[0.02]" />
-              <p className="text-tactical">Core Analysis Active</p>
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(26,128,255,0.02),transparent_70%)]" />
+              <Shield className="w-10 h-10 mb-6 text-white/[0.01]" />
+              <p className="text-tactical">Machine Analysis Buffer</p>
             </div>
             <DiagnosticCore />
           </div>
         );
       case 'terminal':
         return (
-          <div className="h-full flex flex-col items-center justify-center opacity-[0.02] animate-pulse">
+          <div className="h-full flex flex-col items-center justify-center opacity-[0.01] animate-pulse">
             <Shield className="w-16 h-16 mb-8 text-primary" />
             <h2 className="text-sm font-bold uppercase tracking-[1em] text-primary">Terminal_Attached</h2>
           </div>
