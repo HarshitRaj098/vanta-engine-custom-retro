@@ -47,10 +47,18 @@ function engineReducer(state: MachineState, action: Action): MachineState {
 
   switch (action.type) {
     case 'BOOT_SYSTEM':
+      const restored = action.restoredState || {};
+      const restoredRegistry = restored.registry || {};
+      
       newState = { 
         ...state, 
         isBooted: true,
-        ...(action.restoredState || {})
+        ...restored,
+        registry: {
+          ...initialRegistry,
+          ...restoredRegistry,
+          snapshots: restoredRegistry.snapshots || []
+        }
       };
       break;
     case 'TICK_SYSTEM':
@@ -144,7 +152,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
         ...state,
         registry: {
           ...state.registry,
-          snapshots: [...state.registry.snapshots, newSnapshot]
+          snapshots: [...(state.registry.snapshots || []), newSnapshot]
         }
       };
       break;

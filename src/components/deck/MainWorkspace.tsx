@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -50,7 +51,7 @@ export const MainWorkspace = () => {
                     <span className="text-tactical text-accent">Storage Registry</span>
                  </div>
                  <div className="space-y-3 flex-1 overflow-auto terminal-scroll pr-2">
-                    {state.registry.snapshots.map(s => (
+                    {(state.registry.snapshots || []).map(s => (
                        <div key={s.id} className="p-3 bg-white/[0.02] border border-white/5 rounded-sm hover:border-accent/40 transition-all group">
                           <div className="flex justify-between items-start mb-2">
                              <span className="text-[10px] font-bold text-white/80">{s.name}</span>
@@ -64,7 +65,7 @@ export const MainWorkspace = () => {
                           </div>
                        </div>
                     ))}
-                    {state.registry.snapshots.length === 0 && (
+                    {(!state.registry.snapshots || state.registry.snapshots.length === 0) && (
                       <div className="h-full flex flex-col items-center justify-center opacity-10">
                          <Shield className="w-8 h-8 mb-2" />
                          <span className="text-[8px] font-bold tracking-[0.2em]">NO_SNAPSHOTS_RECORDED</span>
