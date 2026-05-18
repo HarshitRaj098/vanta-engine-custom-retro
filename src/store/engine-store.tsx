@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
@@ -104,13 +105,11 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
-  // Machine Clock & VantaCore Telemetry Daemon Simulation
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
         dispatch({ type: 'TICK_SYSTEM' });
         
-        // Randomly simulate traffic or telemetry noise
         if (Math.random() > 0.8) {
            dispatch({ type: 'ADD_EVENT', event: { 
              type: 'core:telemetry', 
@@ -253,7 +252,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
           severity: 'error'
         }});
     }
-  }, [spawn, kill, setMode, applyPreset, state.activeProcessId]);
+  }, [spawn, kill, setMode, applyPreset, state.activeProcessId, state.processes]);
 
   return (
     <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, dispatch }}>
