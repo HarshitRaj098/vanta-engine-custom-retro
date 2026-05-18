@@ -1,15 +1,7 @@
 "use client"
 
-import React, { createContext, useContext, useReducer, useCallback, ReactNode } from 'react';
-import { VantaProcess, SubsystemType, VantaEvent, OperationalMode } from '@/lib/engine/types';
-
-interface EngineState {
-  processes: Record<string, VantaProcess>;
-  activeProcessId: string | null;
-  events: VantaEvent[];
-  currentMode: OperationalMode;
-  isBooted: boolean;
-}
+import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
+import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState } from '@/lib/engine/types';
 
 type Action =
   | { type: 'BOOT_SYSTEM' }
@@ -18,18 +10,22 @@ type Action =
   | { type: 'UPDATE_PROCESS'; pid: string; updates: Partial<VantaProcess> }
   | { type: 'REMOVE_PROCESS'; pid: string }
   | { type: 'SET_ACTIVE'; pid: string }
-  | { type: 'ADD_EVENT'; event: VantaEvent }
-  | { type: 'ADD_LOG'; pid: string; log: string; stream: 'stdout' | 'stderr' };
+  | { type: 'ADD_EVENT'; event: Omit<VantaEvent, 'id' | 'timestamp'> }
+  | { type: 'ADD_LOG'; pid: string; log: string; stream: 'stdout' | 'stderr' }
+  | { type: 'SET_PRESET'; preset: string };
 
-const initialState: EngineState = {
+const initialState: MachineState = {
+  isBooted: false,
+  currentMode: 'system',
   processes: {},
   activeProcessId: null,
   events: [],
-  currentMode: 'system',
-  isBooted: false,
+  activePreset: null,
+  coreTemp: 38,
+  uptime: 0,
 };
 
-function engineReducer(state: EngineState, action: Action): EngineState {
+function engineReducer(state: MachineState, action: Action): MachineState {
   switch (action.type) {
     case 'BOOT_SYSTEM':
       return { ...state, isBooted: true };
@@ -60,7 +56,12 @@ function engineReducer(state: EngineState, action: Action): EngineState {
     case 'SET_ACTIVE':
       return { ...state, activeProcessId: action.pid };
     case 'ADD_EVENT':
-      return { ...state, events: [action.event, ...state.events].slice(0, 50) };
+      const newEvent: VantaEvent = {
+        ...action.event,
+        id: Math.random().toString(36).substr(2, 9),
+        timestamp: Date.now(),
+      };
+      return { ...state, events: [newEvent, ...state.events].slice(0, 100) };
     case 'ADD_LOG':
       const proc = state.processes[action.pid];
       if (!proc) return state;
@@ -74,13 +75,15 @@ function engineReducer(state: EngineState, action: Action): EngineState {
           },
         },
       };
+    case 'SET_PRESET':
+      return { ...state, activePreset: action.preset };
     default:
       return state;
   }
 }
 
 const EngineContext = createContext<{
-  state: EngineState;
+  state: MachineState;
   spawn: (type: SubsystemType, name: string) => void;
   kill: (pid: string) => void;
   setActive: (pid: string) => void;
@@ -94,7 +97,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
   const spawn = useCallback((type: SubsystemType, name: string) => {
-    const pid = Math.random().toString(36).substr(2, 9);
+    const pid = Math.random().toString(36).substr(2, 6).toUpperCase();
     const newProc: VantaProcess = {
       pid,
       name,
@@ -107,26 +110,42 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     };
     
     dispatch({ type: 'ADD_PROCESS', process: newProc });
-    dispatch({ type: 'ADD_EVENT', event: { type: 'subsystem:spawn', payload: { pid, type } } });
+    dispatch({ type: 'ADD_EVENT', event: { 
+      type: 'subsystem:spawn', 
+      payload: { pid, type, name },
+      severity: 'info'
+    }});
 
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
-        memoryUsage: Math.random() * 256,
-        cpuUsage: Math.random() * 15
+        memoryUsage: 20 + Math.random() * 80,
+        cpuUsage: 2 + Math.random() * 10
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[CORE] Subsystem ${name} initialized. PID:${pid}`, stream: 'stdout' });
-      dispatch({ type: 'ADD_LOG', pid, log: `[CORE] Routing ${type.toUpperCase()} traffic to port ${newProc.port || 'VIRTUAL'}`, stream: 'stdout' });
-    }, 800);
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Mount sequence complete: ${name}`, stream: 'stdout' });
+      if (newProc.port) {
+        dispatch({ type: 'ADD_EVENT', event: { 
+          type: 'network:port_open', 
+          payload: { pid, port: newProc.port },
+          severity: 'info'
+        }});
+      }
+    }, 1200);
   }, []);
 
   const kill = useCallback((pid: string) => {
+    const proc = state.processes[pid];
+    if (!proc) return;
     dispatch({ type: 'UPDATE_PROCESS', pid, updates: { status: 'stopping' } });
-    dispatch({ type: 'ADD_EVENT', event: { type: 'subsystem:exit', payload: { pid, code: 0 } } });
+    dispatch({ type: 'ADD_EVENT', event: { 
+      type: 'subsystem:exit', 
+      payload: { pid, name: proc.name },
+      severity: 'warning'
+    }});
     setTimeout(() => {
       dispatch({ type: 'REMOVE_PROCESS', pid });
-    }, 400);
-  }, []);
+    }, 600);
+  }, [state.processes]);
 
   const setActive = useCallback((pid: string) => {
     dispatch({ type: 'SET_ACTIVE', pid });
@@ -134,15 +153,46 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
   const setMode = useCallback((mode: OperationalMode) => {
     dispatch({ type: 'SET_MODE', mode });
-    dispatch({ type: 'ADD_EVENT', event: { type: 'system:mode_change', payload: { mode } } });
+    dispatch({ type: 'ADD_EVENT', event: { 
+      type: 'system:mode_change', 
+      payload: { mode },
+      severity: 'info'
+    }});
   }, []);
 
   const boot = useCallback(() => {
     dispatch({ type: 'BOOT_SYSTEM' });
+    dispatch({ type: 'ADD_EVENT', event: { 
+      type: 'subsystem:spawn', 
+      payload: { pid: 'KERNEL', type: 'service', name: 'CORE_KERNEL' },
+      severity: 'info' 
+    }});
   }, []);
 
+  const applyPreset = useCallback((preset: string) => {
+    dispatch({ type: 'SET_PRESET', preset });
+    dispatch({ type: 'ADD_EVENT', event: { 
+      type: 'system:preset_load', 
+      payload: { preset },
+      severity: 'info' 
+    }});
+
+    if (preset === 'web') {
+      spawn('service', 'API_CORE');
+      setTimeout(() => spawn('surface', 'UI_NODE'), 1000);
+      setTimeout(() => spawn('execution', 'DB_MOUNT'), 2000);
+      setMode('build');
+    } else if (preset === 'sec') {
+      spawn('network', 'FIREWALL');
+      spawn('automation', 'SCAN_BOT');
+      setMode('network');
+    }
+  }, [spawn, setMode]);
+
   const executeCommand = useCallback((cmd: string) => {
-    const [action, ...args] = cmd.toLowerCase().trim().split(' ');
+    const parts = cmd.toLowerCase().trim().split(' ');
+    const action = parts[0];
+    const args = parts.slice(1);
     
     switch(action) {
       case 'spawn':
@@ -152,6 +202,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
           spawn(type, name);
         }
         break;
+      case 'preset':
+        if (args[0]) applyPreset(args[0]);
+        break;
       case 'mode':
         const mode = args[0] as OperationalMode;
         if (['build', 'system', 'network', 'terminal', 'diagnostic'].includes(mode)) {
@@ -159,7 +212,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         }
         break;
       case 'kill':
-        if (args[0]) kill(args[0]);
+        if (args[0]) kill(args[0].toUpperCase());
         break;
       case 'clear':
         if (state.activeProcessId) {
@@ -167,9 +220,13 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         }
         break;
       default:
-        console.log("UNKNOWN_COMMAND:", cmd);
+        dispatch({ type: 'ADD_EVENT', event: { 
+          type: 'system:error', 
+          payload: { message: `UNKNOWN_COMMAND: ${action}` },
+          severity: 'error'
+        }});
     }
-  }, [spawn, kill, setMode, state.activeProcessId]);
+  }, [spawn, kill, setMode, applyPreset, state.activeProcessId]);
 
   return (
     <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, dispatch }}>

@@ -15,17 +15,30 @@ export interface VantaProcess {
   startTime: number;
 }
 
-export type VantaEvent = 
-  | { type: 'subsystem:spawn'; payload: { pid: string; type: SubsystemType } }
-  | { type: 'subsystem:exit'; payload: { pid: string; code: number } }
-  | { type: 'terminal:signal'; payload: { pid: string; data: string } }
-  | { type: 'core:telemetry'; payload: { pid: string; metrics: any } }
-  | { type: 'ai:diagnostic'; payload: { pid: string; report: string } }
-  | { type: 'system:mode_change'; payload: { mode: OperationalMode } };
+export type VantaEvent = {
+  id: string;
+  timestamp: number;
+  type: 
+    | 'subsystem:spawn' 
+    | 'subsystem:exit' 
+    | 'subsystem:error'
+    | 'terminal:signal' 
+    | 'core:telemetry' 
+    | 'ai:diagnostic' 
+    | 'system:mode_change'
+    | 'system:preset_load'
+    | 'network:port_open';
+  payload: any;
+  severity: 'info' | 'warning' | 'error' | 'critical';
+};
 
 export interface MachineState {
+  isBooted: boolean;
+  currentMode: OperationalMode;
+  processes: Record<string, VantaProcess>;
+  activeProcessId: string | null;
+  events: VantaEvent[];
+  activePreset: string | null;
+  coreTemp: number;
   uptime: number;
-  loadAverage: number[];
-  activeSubsystems: number;
-  networkThroughput: string;
 }
