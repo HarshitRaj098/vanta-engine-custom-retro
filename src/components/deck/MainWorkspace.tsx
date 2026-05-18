@@ -21,15 +21,15 @@ export const MainWorkspace = () => {
                 <div className="vanta-panel-header">
                    <div className="flex items-center gap-2">
                       <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                      <span className="text-tactical text-primary/60">Live_Preview_Pipeline</span>
+                      <span className="text-tactical text-primary/60">Operational_Preview</span>
                    </div>
-                   <span className="text-[8px] font-code opacity-20">127.0.0.1:ATTACHED</span>
+                   <span className="text-[8px] font-code opacity-20">STREAMING:ACTIVE</span>
                 </div>
                 <div className="flex-1 flex flex-col items-center justify-center bg-black/40">
                    <Monitor className="w-12 h-12 text-primary/5 mb-6" />
                    <div className="text-center opacity-20">
                      <p className="text-tactical tracking-[0.4em]">Environmental Bridge Established</p>
-                     <p className="text-[7px] font-code mt-2">Awaiting stream from operational runtime</p>
+                     <p className="text-[7px] font-code mt-2">Awaiting operational stream</p>
                    </div>
                 </div>
              </div>
@@ -50,9 +50,9 @@ export const MainWorkspace = () => {
                  <div className="flex items-center justify-between mb-8 border-b border-white/5 pb-4">
                     <div className="flex items-center gap-2">
                        <Database className="w-3.5 h-3.5 text-accent/60" />
-                       <span className="text-tactical text-accent/60">System Registry</span>
+                       <span className="text-tactical text-accent/60">Machine Registry</span>
                     </div>
-                    <span className="text-[8px] font-code opacity-20">SNAPSHOTS: {(state.registry.snapshots || []).length}</span>
+                    <span className="text-[8px] font-code opacity-20 uppercase">Snapshots: {state.registry.snapshots?.length || 0}</span>
                  </div>
                  <div className="space-y-3 flex-1 overflow-auto terminal-scroll pr-2">
                     {(state.registry.snapshots || []).map(s => (
@@ -62,7 +62,7 @@ export const MainWorkspace = () => {
                              <span className="text-[8px] font-code opacity-20">{s.id}</span>
                           </div>
                           <div className="flex gap-2">
-                             {s.processes.slice(0, 4).map((p, i) => (
+                             {(s.processes || []).slice(0, 4).map((p, i) => (
                                 <span key={i} className="text-[7px] bg-white/5 px-1.5 py-0.5 rounded-sm text-muted-foreground uppercase font-bold tracking-tighter">{p.name}</span>
                              ))}
                           </div>
@@ -87,7 +87,7 @@ export const MainWorkspace = () => {
               <div className="vanta-panel-header">
                 <div className="flex items-center gap-2">
                    <Radio className="w-3 h-3 text-primary/60" />
-                   <h2 className="text-tactical text-primary/60">Traffic Bus</h2>
+                   <h2 className="text-tactical text-primary/60">Traffic Monitor</h2>
                 </div>
               </div>
               <div className="flex-1 overflow-auto p-4 font-code text-[9px] text-muted-foreground/30 space-y-2 terminal-scroll">
@@ -106,7 +106,7 @@ export const MainWorkspace = () => {
             </div>
           </div>
         );
-      case 'diagnostic':
+      case 'diagnostics':
         return (
           <div className="h-full flex p-4 gap-4 overflow-hidden animate-in fade-in duration-500">
             <div className="flex-1 vanta-panel flex flex-col items-center justify-center bg-black/40 relative">
@@ -116,8 +116,8 @@ export const MainWorkspace = () => {
                  </div>
               </div>
               <Box className="w-12 h-12 mb-8 text-primary/10" />
-              <p className="text-tactical tracking-[0.4em] text-primary/30">Infrastructure Core Active</p>
-              <p className="mt-4 text-[7px] font-code opacity-10">ANALYSIS_ID: {Math.random().toString(36).substr(2, 6).toUpperCase()}</p>
+              <p className="text-tactical tracking-[0.4em] text-primary/30">Diagnostics Active</p>
+              <p className="mt-4 text-[7px] font-code opacity-10">CORE_SYNC_ESTABLISHED</p>
             </div>
             <DiagnosticCore />
           </div>
@@ -126,7 +126,7 @@ export const MainWorkspace = () => {
         return (
           <div className="h-full flex flex-col items-center justify-center opacity-5 animate-pulse">
             <Layout className="w-24 h-24 mb-12 text-primary" />
-            <h2 className="text-xl font-bold uppercase tracking-[1.5em] text-primary">V_SHELL_LINK</h2>
+            <h2 className="text-xl font-bold uppercase tracking-[1.5em] text-primary">Terminal_Bridge</h2>
           </div>
         );
       default:

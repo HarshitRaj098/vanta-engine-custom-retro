@@ -1,6 +1,6 @@
 export type SubsystemType = 'service' | 'automation' | 'network' | 'execution' | 'surface';
 
-export type OperationalMode = 'build' | 'system' | 'network' | 'terminal' | 'diagnostic';
+export type OperationalMode = 'build' | 'system' | 'network' | 'terminal' | 'diagnostics';
 
 export interface VantaProcess {
   pid: string;

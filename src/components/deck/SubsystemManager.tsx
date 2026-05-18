@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -8,7 +7,7 @@ import { Server, Activity, Share2, Database, Layout, XCircle, Power, Zap } from 
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const SUBSYSTEM_CONFIG: Record<SubsystemType, { icon: any; color: string; label: string; desc: string }> = {
+const UNIT_CONFIG: Record<SubsystemType, { icon: any; color: string; label: string; desc: string }> = {
   service: { icon: Server, color: 'text-green-500', label: 'Service', desc: 'Core logic' },
   automation: { icon: Activity, color: 'text-blue-400', label: 'Automation', desc: 'Workers' },
   network: { icon: Share2, color: 'text-cyan-400', label: 'Network', desc: 'Routing' },
@@ -26,14 +25,14 @@ export const SubsystemManager = () => {
 
   return (
     <div className="w-[300px] flex flex-col gap-2 h-full">
-      {/* Subsystem Deployment Grid */}
+      {/* Unit Deployment Grid */}
       <div className="p-4 bg-black/40 border border-white/5 rounded-lg shrink-0">
         <h2 className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-4 flex items-center gap-2">
           <Zap className="w-3 h-3 text-primary" /> Deploy Unit
         </h2>
         <div className="grid grid-cols-2 gap-2">
-          {(Object.keys(SUBSYSTEM_CONFIG) as SubsystemType[]).map(type => {
-            const Config = SUBSYSTEM_CONFIG[type];
+          {(Object.keys(UNIT_CONFIG) as SubsystemType[]).map(type => {
+            const Config = UNIT_CONFIG[type];
             return (
               <button
                 key={type}
@@ -48,17 +47,17 @@ export const SubsystemManager = () => {
         </div>
       </div>
 
-      {/* Active Subsystem Stack */}
+      {/* Active Unit Stack */}
       <div className="flex-1 bg-black/40 border border-white/5 rounded-lg flex flex-col overflow-hidden">
         <div className="p-3 border-b border-white/5 bg-black/20 flex items-center justify-between shrink-0">
           <h2 className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Active Units</h2>
-          <span className="text-[8px] font-code text-primary/60">{Object.keys(state.processes).length} ACTIVE</span>
+          <span className="text-[8px] font-code text-primary/60 uppercase">{Object.keys(state.processes).length} Active</span>
         </div>
 
         <ScrollArea className="flex-1">
           <div className="p-2 space-y-1">
             {Object.values(state.processes).map((proc) => {
-              const Config = SUBSYSTEM_CONFIG[proc.type];
+              const Config = UNIT_CONFIG[proc.type];
               const isActive = state.activeProcessId === proc.pid;
 
               return (
@@ -78,7 +77,7 @@ export const SubsystemManager = () => {
                       <div>
                         <h4 className="text-[10px] font-bold tracking-tight uppercase leading-none mb-1">{proc.name}</h4>
                         <div className="flex items-center gap-2">
-                          <span className="text-[7px] font-code text-muted-foreground/40">PID:{proc.pid}</span>
+                          <span className="text-[7px] font-code text-muted-foreground/40">ID:{proc.pid}</span>
                           <span className={cn(
                             "text-[7px] font-bold uppercase",
                             proc.status === 'running' ? "text-green-500/60" : "text-yellow-500/60"
