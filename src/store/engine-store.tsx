@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode } from 'react';
-import { VantaProcess, RuntimeType, VantaEvent } from '@/lib/engine/types';
+import { VantaProcess, SubsystemType, VantaEvent } from '@/lib/engine/types';
 
 interface EngineState {
   processes: Record<string, VantaProcess>;
@@ -71,7 +71,7 @@ function engineReducer(state: EngineState, action: Action): EngineState {
 
 const EngineContext = createContext<{
   state: EngineState;
-  spawn: (type: RuntimeType, name: string) => void;
+  spawn: (type: SubsystemType, name: string) => void;
   kill: (pid: string) => void;
   setActive: (pid: string) => void;
   dispatch: React.Dispatch<Action>;
@@ -80,7 +80,7 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
-  const spawn = useCallback((type: RuntimeType, name: string) => {
+  const spawn = useCallback((type: SubsystemType, name: string) => {
     const pid = Math.random().toString(36).substr(2, 9);
     const newProc: VantaProcess = {
       pid,
@@ -90,22 +90,26 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       stdout: [],
       stderr: [],
       startTime: Date.now(),
-      port: type === 'node' || type === 'react' ? 3000 + Math.floor(Math.random() * 100) : undefined,
+      port: type === 'service' || type === 'surface' ? 3000 + Math.floor(Math.random() * 100) : undefined,
     };
     
     dispatch({ type: 'ADD_PROCESS', process: newProc });
-    dispatch({ type: 'ADD_EVENT', event: { type: 'runtime:spawn', payload: { pid, type } } });
+    dispatch({ type: 'ADD_EVENT', event: { type: 'subsystem:spawn', payload: { pid, type } } });
 
     setTimeout(() => {
-      dispatch({ type: 'UPDATE_PROCESS', pid, updates: { status: 'running' } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Process ${name} (${pid}) started on port ${newProc.port || 'N/A'}`, stream: 'stdout' });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] ${type.toUpperCase()} Runtime initialized successfully.`, stream: 'stdout' });
+      dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
+        status: 'running',
+        memoryUsage: Math.random() * 256,
+        cpuUsage: Math.random() * 15
+      } });
+      dispatch({ type: 'ADD_LOG', pid, log: `[CORE] Subsystem ${name} initialized. PID:${pid}`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[CORE] Routing ${type.toUpperCase()} traffic to port ${newProc.port || 'VIRTUAL'}`, stream: 'stdout' });
     }, 800);
   }, []);
 
   const kill = useCallback((pid: string) => {
     dispatch({ type: 'UPDATE_PROCESS', pid, updates: { status: 'stopping' } });
-    dispatch({ type: 'ADD_EVENT', event: { type: 'runtime:exit', payload: { pid, code: 0 } } });
+    dispatch({ type: 'ADD_EVENT', event: { type: 'subsystem:exit', payload: { pid, code: 0 } } });
     setTimeout(() => {
       dispatch({ type: 'REMOVE_PROCESS', pid });
     }, 400);

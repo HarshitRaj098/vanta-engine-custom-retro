@@ -1,9 +1,9 @@
-export type RuntimeType = 'node' | 'python' | 'go' | 'java' | 'react';
+export type SubsystemType = 'service' | 'automation' | 'network' | 'execution' | 'surface';
 
 export interface VantaProcess {
   pid: string;
   name: string;
-  type: RuntimeType;
+  type: SubsystemType;
   status: 'initializing' | 'running' | 'stopping' | 'stopped' | 'error';
   stdout: string[];
   stderr: string[];
@@ -14,16 +14,15 @@ export interface VantaProcess {
 }
 
 export type VantaEvent = 
-  | { type: 'runtime:spawn'; payload: { pid: string; type: RuntimeType } }
-  | { type: 'runtime:exit'; payload: { pid: string; code: number } }
-  | { type: 'terminal:data'; payload: { pid: string; data: string } }
-  | { type: 'fs:change'; payload: { path: string; event: 'add' | 'unlink' | 'change' } }
-  | { type: 'preview:register'; payload: { type: string; port: number } }
-  | { type: 'ai:suggestion'; payload: { pid: string; fix: string } };
+  | { type: 'subsystem:spawn'; payload: { pid: string; type: SubsystemType } }
+  | { type: 'subsystem:exit'; payload: { pid: string; code: number } }
+  | { type: 'terminal:signal'; payload: { pid: string; data: string } }
+  | { type: 'core:telemetry'; payload: { pid: string; metrics: any } }
+  | { type: 'ai:diagnostic'; payload: { pid: string; report: string } };
 
-export interface WorkspaceFile {
-  name: string;
-  path: string;
-  type: 'file' | 'directory';
-  children?: WorkspaceFile[];
+export interface MachineState {
+  uptime: number;
+  loadAverage: number[];
+  activeSubsystems: number;
+  networkThroughput: string;
 }
