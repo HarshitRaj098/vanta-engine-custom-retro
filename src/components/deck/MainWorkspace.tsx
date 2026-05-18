@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react';
@@ -7,11 +6,11 @@ import { UnitManager } from './UnitManager';
 import { NetworkTopology } from './NetworkTopology';
 import { TelemetryMatrix } from './TelemetryMatrix';
 import { DiagnosticCore } from './DiagnosticCore';
-import { Database, LayoutTemplate, Shield, Terminal as TerminalIcon } from 'lucide-react';
+import { Database, LayoutTemplate, Shield, Terminal as TerminalIcon, BrainCircuit } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * MAIN WORKSPACE - CONVERGENCE PHASE
+ * MAIN WORKSPACE - STILLNESS PHASE
  * Consolidated views around authentic operational loops.
  * Spatial stability and hierarchy are maximized.
  */
@@ -118,8 +117,8 @@ export const MainWorkspace = () => {
           <div className="h-full flex p-4 gap-4 overflow-hidden animate-in fade-in duration-500">
             <div className="flex-1 vanta-panel flex flex-col items-center justify-center bg-black/5 relative">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(26,128,255,0.01),transparent_80%)]" />
-              <Shield className="w-12 h-12 mb-6 text-white/[0.005]" />
-              <p className="text-tactical tracking-[0.6em]">Telemetry Inspector</p>
+              <BrainCircuit className="w-12 h-12 mb-6 text-white/[0.005]" />
+              <p className="text-tactical tracking-[0.6em]">Coprocessor Interface</p>
             </div>
             <DiagnosticCore />
           </div>

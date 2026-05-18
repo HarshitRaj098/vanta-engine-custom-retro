@@ -24,7 +24,7 @@ export type VantaEventType =
   | 'unit:crash'
   | 'terminal:signal' 
   | 'core:telemetry' 
-  | 'ai:diagnostic' 
+  | 'ai:coprocessor_signal' 
   | 'system:mode_change'
   | 'system:snapshot_save'
   | 'system:snapshot_load'

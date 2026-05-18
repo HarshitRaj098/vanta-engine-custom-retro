@@ -4,7 +4,7 @@ import React, { createContext, useContext, useReducer, useCallback, ReactNode, u
 import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 /**
- * VANTA ENGINE PROTOCOL - CONVERGENCE PHASE
+ * VANTA ENGINE PROTOCOL - STILLNESS PHASE
  * Stable machine orchestrator compressed around real operational loops.
  * Operational directness is prioritized over conceptual symmetry.
  */
@@ -359,6 +359,19 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
            setMode('network');
         }
         break;
+      case 'analyze':
+      case 'link':
+        if (state.currentMode !== 'diagnostics') setMode('diagnostics');
+        dispatch({ 
+          type: 'ADD_EVENT', 
+          event: { 
+            source: 'coproc.alpha', 
+            type: 'ai:coprocessor_signal', 
+            payload: { message: 'MANUAL_LINK_REQUESTED' },
+            severity: 'info' 
+          } 
+        });
+        break;
       case 'clear':
         if (state.activeProcessId) {
            dispatch({ type: 'UPDATE_PROCESS', pid: state.activeProcessId, updates: { stdout: [], stderr: [] } });
@@ -372,7 +385,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
           severity: 'error'
         }});
     }
-  }, [spawn, kill, setMode, saveSnapshot, state.activeProcessId, state.processes]);
+  }, [spawn, kill, setMode, saveSnapshot, state.activeProcessId, state.processes, state.currentMode]);
 
   return (
     <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, saveSnapshot, dispatch }}>
