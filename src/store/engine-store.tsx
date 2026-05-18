@@ -104,11 +104,20 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
-  // Machine Clock
+  // Machine Clock & VantaCore Telemetry Daemon Simulation
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
         dispatch({ type: 'TICK_SYSTEM' });
+        
+        // Randomly simulate traffic or telemetry noise
+        if (Math.random() > 0.8) {
+           dispatch({ type: 'ADD_EVENT', event: { 
+             type: 'core:telemetry', 
+             payload: { load: Math.random() * 100 },
+             severity: 'info'
+           }});
+        }
       }, 1000);
       return () => clearInterval(interval);
     }
@@ -140,7 +149,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         memoryUsage: 20 + Math.random() * 80,
         cpuUsage: 2 + Math.random() * 10
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Machine Subsystem Mount: ${name}`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[VANTACORE] Subsystem Bound: ${name} (PID:${pid})`, stream: 'stdout' });
       if (newProc.port) {
         dispatch({ type: 'ADD_EVENT', event: { 
           type: 'network:port_open', 
@@ -198,11 +207,11 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     if (preset === 'web') {
       spawn('service', 'API_CORE');
       setTimeout(() => spawn('surface', 'UI_NODE'), 1000);
-      setTimeout(() => spawn('execution', 'DB_MOUNT'), 2000);
+      setTimeout(() => spawn('execution', 'STORAGE_FS'), 2000);
       setMode('build');
     } else if (preset === 'sec') {
-      spawn('network', 'FIREWALL');
-      spawn('automation', 'SCAN_BOT');
+      spawn('network', 'V_FIREWALL');
+      spawn('automation', 'SCAN_DAEMON');
       setMode('network');
     }
   }, [spawn, setMode]);
@@ -240,7 +249,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       default:
         dispatch({ type: 'ADD_EVENT', event: { 
           type: 'system:error', 
-          payload: { message: `UNKNOWN_COMMAND: ${action}` },
+          payload: { message: `CORE_INVALID_SIGNAL: ${action}` },
           severity: 'error'
         }});
     }
