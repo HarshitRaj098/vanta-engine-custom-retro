@@ -5,6 +5,7 @@ import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState 
 
 type Action =
   | { type: 'BOOT_SYSTEM' }
+  | { type: 'TICK_SYSTEM' }
   | { type: 'SET_MODE'; mode: OperationalMode }
   | { type: 'ADD_PROCESS'; process: VantaProcess }
   | { type: 'UPDATE_PROCESS'; pid: string; updates: Partial<VantaProcess> }
@@ -29,6 +30,13 @@ function engineReducer(state: MachineState, action: Action): MachineState {
   switch (action.type) {
     case 'BOOT_SYSTEM':
       return { ...state, isBooted: true };
+    case 'TICK_SYSTEM':
+      const tempDelta = Math.random() > 0.5 ? 0.1 : -0.1;
+      return { 
+        ...state, 
+        uptime: state.uptime + 1,
+        coreTemp: Math.min(85, Math.max(30, state.coreTemp + tempDelta))
+      };
     case 'SET_MODE':
       return { ...state, currentMode: action.mode };
     case 'ADD_PROCESS':
@@ -96,6 +104,16 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
+  // Machine Clock
+  useEffect(() => {
+    if (state.isBooted) {
+      const interval = setInterval(() => {
+        dispatch({ type: 'TICK_SYSTEM' });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [state.isBooted]);
+
   const spawn = useCallback((type: SubsystemType, name: string) => {
     const pid = Math.random().toString(36).substr(2, 6).toUpperCase();
     const newProc: VantaProcess = {
@@ -122,7 +140,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         memoryUsage: 20 + Math.random() * 80,
         cpuUsage: 2 + Math.random() * 10
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Mount sequence complete: ${name}`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Machine Subsystem Mount: ${name}`, stream: 'stdout' });
       if (newProc.port) {
         dispatch({ type: 'ADD_EVENT', event: { 
           type: 'network:port_open', 
