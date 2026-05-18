@@ -109,6 +109,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       const interval = setInterval(() => {
         dispatch({ type: 'TICK_SYSTEM' });
         
+        // Random operational events
         if (Math.random() > 0.8) {
            dispatch({ type: 'ADD_EVENT', event: { 
              type: 'core:telemetry', 
@@ -141,6 +142,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info'
     }});
 
+    // Simulate mechanical boot sequence for process
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
@@ -202,6 +204,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info' 
     }});
 
+    // Preset Orchestration
     if (preset === 'web') {
       spawn('service', 'API_CORE');
       setTimeout(() => spawn('surface', 'UI_NODE'), 1000);
