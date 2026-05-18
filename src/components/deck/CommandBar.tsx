@@ -52,7 +52,7 @@ export const CommandBar = () => {
           onBlur={() => setIsFocused(false)}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Execute Command: [spawn, mode, preset, kill, snapshot, clear]"
+          placeholder="[spawn <type>, mode <mode>, preset <name>, snapshot save <name>, kill <id>]"
           className="flex-1 bg-transparent border-none outline-none text-[10px] font-code text-white/90 placeholder:text-white/10 uppercase tracking-widest"
         />
         <div className="flex items-center gap-2 ml-2 opacity-20">
@@ -64,11 +64,11 @@ export const CommandBar = () => {
         <div className="flex items-center gap-3 text-[8px] font-code uppercase tracking-widest font-bold">
            <span className="flex items-center gap-1.5 text-muted-foreground/40">
              <div className="w-1 h-1 rounded-full bg-green-500/40" />
-             Active: <span className="text-white/60">{Object.keys(state.processes).length}</span>
+             Active Units: <span className="text-white/60">{Object.keys(state.processes).length}</span>
            </span>
            <div className="w-px h-3 bg-white/5" />
            <span className="text-muted-foreground/40">
-             Uptime: <span className="text-white/60">{(state.registry.uptime / 60).toFixed(0)}M</span>
+             Uptime: <span className="text-white/60">{Math.floor(state.registry.uptime / 60)}M</span>
            </span>
         </div>
       </div>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
@@ -38,7 +37,6 @@ const initialState: MachineState = {
   events: [],
 };
 
-// Resource Governance Limits
 const MAX_PROCESSES = 8;
 const MAX_EVENT_LOGS = 100;
 
@@ -231,8 +229,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         memoryUsage: 15 + Math.random() * 40,
         cpuUsage: 1 + Math.random() * 5
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit Online: ${name} (ID:${pid})`, stream: 'stdout' });
-    }, 600);
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit attached: ${name} (PID:${pid})`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Resource calibration complete.`, stream: 'stdout' });
+    }, 450);
   }, []);
 
   const kill = useCallback((pid: string) => {
@@ -247,7 +246,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }});
     setTimeout(() => {
       dispatch({ type: 'REMOVE_PROCESS', pid });
-    }, 300);
+    }, 250);
   }, [state.processes]);
 
   const setActive = useCallback((pid: string) => {
@@ -301,7 +300,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         break;
       case 'mode':
         const mode = args[0] as OperationalMode;
-        if (['build', 'system', 'network', 'terminal', 'diagnostic'].includes(mode)) {
+        if (['build', 'system', 'network', 'terminal', 'diagnostics'].includes(mode)) {
           setMode(mode);
         }
         break;
@@ -324,8 +323,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
            spawn('network', 'GATEWAY');
            spawn('automation', 'SCANNER');
            setMode('network');
-        } else if (preset) {
-          dispatch({ type: 'SET_PRESET', preset });
         }
         break;
       case 'clear':
