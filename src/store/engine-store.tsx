@@ -1,11 +1,13 @@
+
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 /**
- * VANTA ENGINE PROTOCOL
+ * VANTA ENGINE PROTOCOL - STABLE RELEASE
  * Core machine orchestrator managing state persistence, event-first logic, and unit governance.
+ * Locked for operational stability.
  */
 
 type Action =
@@ -24,7 +26,7 @@ type Action =
 const initialRegistry: MachineRegistry = {
   machineId: 'VANTA-DECK-01',
   os: 'VantaOS v2.5',
-  kernelVersion: '6.2.0-vanta-tactical',
+  kernelVersion: '6.2.0-vanta-stable',
   uptime: 0,
   coreTemp: 38,
   coreHealth: 100,
@@ -66,7 +68,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       };
       break;
     case 'TICK_SYSTEM':
-      const tempDelta = Math.random() > 0.5 ? 0.02 : -0.02;
+      const tempDelta = Math.random() > 0.5 ? 0.01 : -0.01;
       newState = { 
         ...state, 
         registry: {
@@ -168,12 +170,15 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       return state;
   }
 
-  // PERSISTENCE PROTOCOL
+  // STABLE PERSISTENCE
   if (typeof window !== 'undefined' && action.type !== 'TICK_SYSTEM') {
     localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
       currentMode: newState.currentMode,
       activeProcessId: newState.activeProcessId,
-      registry: newState.registry
+      registry: {
+        ...newState.registry,
+        snapshots: newState.registry.snapshots || []
+      }
     }));
   }
 
@@ -195,7 +200,7 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
-  // CORE TICK
+  // CORE OPERATIONAL TICK
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
@@ -229,15 +234,14 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info'
     }});
 
-    // MECHANICAL DELAY FOR BOOT FEEL
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
-        memoryUsage: 15 + Math.random() * 40,
-        cpuUsage: 1 + Math.random() * 5
+        memoryUsage: 15 + Math.random() * 10,
+        cpuUsage: 1 + Math.random() * 3
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit ready: ${name} (ID:${pid})`, stream: 'stdout' });
-    }, 450);
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit established: ${name} (ID:${pid})`, stream: 'stdout' });
+    }, 400);
   }, []);
 
   const kill = useCallback((pid: string) => {
@@ -252,7 +256,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }});
     setTimeout(() => {
       dispatch({ type: 'REMOVE_PROCESS', pid });
-    }, 250);
+    }, 200);
   }, [state.processes]);
 
   const setActive = useCallback((pid: string) => {
@@ -292,7 +296,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: 'ADD_EVENT', event: { 
       source: 'core.init',
       type: 'system:snapshot_load', 
-      payload: { message: restored ? 'STATE_RESTORED' : 'COLD_BOOT' },
+      payload: { message: restored ? 'MACHINE_READY_REHOS' : 'MACHINE_READY_COLD' },
       severity: 'info'
     }});
   }, []);
@@ -345,7 +349,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         dispatch({ type: 'ADD_EVENT', event: { 
           source: 'core.router',
           type: 'unit:error', 
-          payload: { message: `UNKNOWN_COMMAND: ${action}` },
+          payload: { message: `PROTOCOL_ERROR: UNKNOWN_COMMAND [${action}]` },
           severity: 'error'
         }});
     }

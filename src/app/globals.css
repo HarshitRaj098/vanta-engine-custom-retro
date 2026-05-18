@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -47,7 +48,7 @@
 }
 
 /* 
- * OPERATIONAL SILENCE
+ * OPERATIONAL SILENCE - STABLE RELEASE
  * High-density textures with minimal cognitive load.
  */
 .crt-overlay {
@@ -71,7 +72,7 @@
   background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.0005) 50%, transparent 100%);
   position: fixed;
   top: 0;
-  animation: scanline 60s linear infinite;
+  animation: scanline 120s linear infinite;
   pointer-events: none;
   opacity: 0.01;
 }

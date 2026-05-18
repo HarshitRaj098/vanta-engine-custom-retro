@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -6,7 +7,7 @@ import { Clock, Cpu, Shield, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * TOP STATUS BAR
+ * TOP STATUS BAR - STABLE RELEASE
  * Fixed geography for glancable machine signals and core telemetry.
  */
 
@@ -16,8 +17,8 @@ export const TopBar = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setLoad(prev => Math.max(5, Math.min(95, prev + (Math.random() - 0.5) * 1.5)));
-    }, 4000);
+      setLoad(prev => Math.max(5, Math.min(95, prev + (Math.random() - 0.5) * 1)));
+    }, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -25,7 +26,7 @@ export const TopBar = () => {
   const isHealthy = coreHealth > 80;
 
   return (
-    <header className="h-8 border-b border-white/[0.03] flex items-center justify-between px-4 bg-black relative z-50 shrink-0">
+    <header className="h-8 border-b border-white/[0.03] flex items-center justify-between px-4 bg-black relative z-50 shrink-0 select-none">
       <div className="flex items-center gap-12">
         <div className="flex items-center gap-4 group">
           <div className="flex items-center gap-2">
@@ -56,7 +57,7 @@ export const TopBar = () => {
           <div className="flex items-center gap-2">
              <Shield className={cn(
                "w-2.5 h-2.5 opacity-20 transition-colors",
-               state.registry?.signalLock ? "text-primary" : "text-destructive"
+               state.registry?.signalLock ? "text-primary/40" : "text-destructive/40"
              )} />
              <span className="text-[7px] font-bold tracking-[0.3em] text-white/5">SIGNAL_LOCK</span>
           </div>
