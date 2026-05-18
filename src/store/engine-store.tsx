@@ -1,11 +1,10 @@
-
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState, MachineRegistry } from '@/lib/engine/types';
 
 type Action =
-  | { type: 'BOOT_SYSTEM' }
+  | { type: 'BOOT_SYSTEM'; restoredState?: Partial<MachineState> }
   | { type: 'TICK_SYSTEM' }
   | { type: 'SET_MODE'; mode: OperationalMode }
   | { type: 'ADD_PROCESS'; process: VantaProcess }
@@ -18,11 +17,11 @@ type Action =
 
 const initialRegistry: MachineRegistry = {
   machineId: 'VANTA-DECK-01',
-  os: 'VantaOS v2.4',
-  kernelVersion: '6.1.0-vanta-core',
+  os: 'VantaOS v2.5',
+  kernelVersion: '6.2.0-vanta-tactical',
   uptime: 0,
   coreTemp: 38,
-  activePreset: 'DEFAULT_OPS'
+  activePreset: 'QUIET_OPS'
 };
 
 const initialState: MachineState = {
@@ -35,12 +34,19 @@ const initialState: MachineState = {
 };
 
 function engineReducer(state: MachineState, action: Action): MachineState {
+  let newState = state;
+
   switch (action.type) {
     case 'BOOT_SYSTEM':
-      return { ...state, isBooted: true };
+      newState = { 
+        ...state, 
+        isBooted: true,
+        ...(action.restoredState || {})
+      };
+      break;
     case 'TICK_SYSTEM':
-      const tempDelta = Math.random() > 0.5 ? 0.05 : -0.05;
-      return { 
+      const tempDelta = Math.random() > 0.5 ? 0.02 : -0.02;
+      newState = { 
         ...state, 
         registry: {
           ...state.registry,
@@ -48,60 +54,80 @@ function engineReducer(state: MachineState, action: Action): MachineState {
           coreTemp: Math.min(85, Math.max(30, state.registry.coreTemp + tempDelta))
         }
       };
+      break;
     case 'SET_MODE':
-      return { ...state, currentMode: action.mode };
+      newState = { ...state, currentMode: action.mode };
+      break;
     case 'ADD_PROCESS':
-      return {
+      newState = {
         ...state,
         processes: { ...state.processes, [action.process.pid]: action.process },
         activeProcessId: action.process.pid,
       };
+      break;
     case 'UPDATE_PROCESS':
       if (!state.processes[action.pid]) return state;
-      return {
+      newState = {
         ...state,
         processes: {
           ...state.processes,
           [action.pid]: { ...state.processes[action.pid], ...action.updates },
         },
       };
+      break;
     case 'REMOVE_PROCESS':
       const { [action.pid]: _, ...remaining } = state.processes;
-      return {
+      newState = {
         ...state,
         processes: remaining,
         activeProcessId: state.activeProcessId === action.pid ? Object.keys(remaining)[0] || null : state.activeProcessId,
       };
+      break;
     case 'SET_ACTIVE':
-      return { ...state, activeProcessId: action.pid };
+      newState = { ...state, activeProcessId: action.pid };
+      break;
     case 'ADD_EVENT':
       const newEvent: VantaEvent = {
         ...action.event,
         id: Math.random().toString(36).substr(2, 9),
         timestamp: Date.now(),
       };
-      return { ...state, events: [newEvent, ...state.events].slice(0, 100) };
+      newState = { ...state, events: [newEvent, ...state.events].slice(0, 100) };
+      break;
     case 'ADD_LOG':
       const proc = state.processes[action.pid];
       if (!proc) return state;
-      return {
+      newState = {
         ...state,
         processes: {
           ...state.processes,
           [action.pid]: {
             ...proc,
-            [action.stream]: [...proc[action.stream], action.log].slice(-1000),
+            [action.stream]: [...proc[action.stream], action.log].slice(-500),
           },
         },
       };
+      break;
     case 'SET_PRESET':
-      return { 
+      newState = { 
         ...state, 
         registry: { ...state.registry, activePreset: action.preset } 
       };
+      break;
     default:
       return state;
   }
+
+  // Persist critical state
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
+      currentMode: newState.currentMode,
+      activeProcessId: newState.activeProcessId,
+      registry: newState.registry
+    }));
+  }
+
+  return newState;
 }
 
 const EngineContext = createContext<{
@@ -118,7 +144,6 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
-  // Core Tick System (Kernel Simulation)
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
@@ -129,7 +154,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
   }, [state.isBooted]);
 
   const spawn = useCallback((type: SubsystemType, name: string) => {
-    const pid = Math.random().toString(36).substr(2, 6).toUpperCase();
+    const pid = Math.random().toString(36).substr(2, 4).toUpperCase();
     const newProc: VantaProcess = {
       pid,
       name,
@@ -148,15 +173,14 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info'
     }});
 
-    // Simulated I/O Lifecycle
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
-        memoryUsage: 20 + Math.random() * 80,
-        cpuUsage: 2 + Math.random() * 10
+        memoryUsage: 15 + Math.random() * 40,
+        cpuUsage: 1 + Math.random() * 5
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[VANTACORE] SUBSYSTEM_INIT_SUCCESS: ${name} (PID:${pid})`, stream: 'stdout' });
-    }, 800);
+      dispatch({ type: 'ADD_LOG', pid, log: `[KERNEL] INSTANCE_READY: ${name} (PID:${pid})`, stream: 'stdout' });
+    }, 600);
   }, []);
 
   const kill = useCallback((pid: string) => {
@@ -170,7 +194,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }});
     setTimeout(() => {
       dispatch({ type: 'REMOVE_PROCESS', pid });
-    }, 400);
+    }, 300);
   }, [state.processes]);
 
   const setActive = useCallback((pid: string) => {
@@ -187,15 +211,17 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const boot = useCallback(() => {
-    dispatch({ type: 'BOOT_SYSTEM' });
+    const saved = localStorage.getItem('VANTA_MACHINE_STATE');
+    const restored = saved ? JSON.parse(saved) : undefined;
+    
+    dispatch({ type: 'BOOT_SYSTEM', restoredState: restored });
     dispatch({ type: 'ADD_EVENT', event: { 
-      type: 'subsystem:spawn', 
-      payload: { pid: 'KERNEL', type: 'service', name: 'CORE_BUS' },
+      type: 'system:mode_change', 
+      payload: { mode: restored?.currentMode || 'system' },
       severity: 'info' 
     }});
   }, []);
 
-  // VantaCore Command Router
   const executeCommand = useCallback((cmd: string) => {
     const parts = cmd.toLowerCase().trim().split(' ');
     const action = parts[0];
@@ -205,7 +231,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       case 'spawn':
         const type = args[0] as SubsystemType;
         if (['service', 'automation', 'network', 'execution', 'surface'].includes(type)) {
-          spawn(type, args[1] || `${type.toUpperCase()}_UNIT`);
+          spawn(type, (args[1] || `${type.toUpperCase()}_UNIT`).toUpperCase());
         }
         break;
       case 'mode':
