@@ -1,9 +1,16 @@
+
 "use client"
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Cpu } from 'lucide-react';
+import { Cpu, Terminal as TerminalIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+/**
+ * COMMAND BAR - AGENCY PHASE
+ * The direct protocol interface.
+ * Restoring the direct line between human intent and machine execution.
+ */
 
 export const CommandBar = () => {
   const { state, executeCommand } = useEngine();
@@ -32,8 +39,8 @@ export const CommandBar = () => {
   return (
     <footer className="h-8 border-t border-white/[0.03] bg-black flex items-center gap-4 px-4 relative z-50 shrink-0">
       <div className="flex items-center gap-2 shrink-0 opacity-20">
-        <Cpu className="w-2.5 h-2.5 text-primary" />
-        <span className="text-[7px] font-code uppercase tracking-widest font-bold">PROMPT</span>
+        <TerminalIcon className="w-2.5 h-2.5 text-primary" />
+        <span className="text-[7px] font-code uppercase tracking-widest font-bold">Protocol Interface</span>
       </div>
 
       <div className={cn(
@@ -43,7 +50,7 @@ export const CommandBar = () => {
         <span className={cn(
           "text-[9px] font-code mr-2 transition-colors",
           isFocused ? "text-primary/40" : "text-muted-foreground/10"
-        )}>vanta@os:~$</span>
+        )}>vanta@kernel:~$</span>
         <input 
           ref={inputRef}
           value={input}
@@ -60,7 +67,7 @@ export const CommandBar = () => {
         <div className="flex items-center gap-3 text-[7px] font-code uppercase tracking-widest font-bold">
            <span>UNITS: {Object.keys(state.processes).length}</span>
            <div className="w-px h-2 bg-white/10" />
-           <span>UP: {Math.floor(state.registry.uptime / 60)}M</span>
+           <span>KERNEL: {state.registry.os}</span>
         </div>
       </div>
     </footer>

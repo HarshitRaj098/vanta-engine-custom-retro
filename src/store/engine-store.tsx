@@ -1,11 +1,13 @@
+
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 /**
- * VANTA ENGINE PROTOCOL - STILLNESS PHASE
- * Stable machine orchestrator compressed around real operational loops.
+ * VANTA ENGINE PROTOCOL - AGENCY PHASE
+ * Restoring human ownership over computation.
+ * Transparent, mechanical, and inhabitable.
  */
 
 type Action =
