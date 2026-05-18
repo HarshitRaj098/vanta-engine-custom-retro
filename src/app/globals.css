@@ -47,8 +47,8 @@
 }
 
 /* 
- * OPERATIONAL SILENCE - OBSERVATION PHASE
- * Textures are muted (0.01 opacity) to prevent cognitive fatigue.
+ * STILLNESS PROTOCOL
+ * Textures are reduced to baseline to minimize cognitive load.
  */
 .crt-overlay {
   position: fixed;
@@ -56,9 +56,9 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.002) 50%),
-              linear-gradient(90deg, rgba(255, 0, 0, 0.0005), rgba(0, 255, 0, 0.0002), rgba(0, 0, 255, 0.0005));
-  background-size: 100% 3px, 3px 100%;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.001) 50%),
+              linear-gradient(90deg, rgba(255, 0, 0, 0.0002), rgba(0, 255, 0, 0.0001), rgba(0, 0, 255, 0.0002));
+  background-size: 100% 2px, 2px 100%;
   pointer-events: none;
   z-index: 9999;
   opacity: 0.01;
@@ -66,12 +66,12 @@
 
 .scanline {
   width: 100%;
-  height: 20px;
+  height: 100px;
   z-index: 9998;
-  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.0005) 50%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.0002) 50%, transparent 100%);
   position: fixed;
   top: 0;
-  animation: scanline 120s linear infinite;
+  animation: scanline 180s linear infinite;
   pointer-events: none;
   opacity: 0.01;
 }
@@ -82,30 +82,30 @@
 }
 
 .vanta-panel {
-  @apply bg-black/20 border border-white/[0.03] backdrop-blur-xl rounded-sm transition-all duration-300;
+  @apply bg-black/10 border border-white/[0.01] backdrop-blur-2xl rounded-sm transition-all duration-500;
 }
 
 .vanta-panel-header {
-  @apply h-7 px-3 border-b border-white/[0.02] flex items-center justify-between bg-white/[0.005];
+  @apply h-8 px-4 border-b border-white/[0.005] flex items-center justify-between bg-white/[0.002];
 }
 
 .text-tactical {
-  @apply font-bold uppercase tracking-[0.3em] text-[8px] text-muted-foreground/30;
+  @apply font-bold uppercase tracking-[0.4em] text-[7px] text-muted-foreground/20;
 }
 
 .text-code-tactical {
-  @apply font-code text-[9px] tracking-tight;
+  @apply font-code text-[8px] tracking-tight;
 }
 
 .hud-border {
-  @apply border border-white/5 relative;
+  @apply border border-white/[0.02] relative;
 }
 
 .hud-border::before {
   content: '';
-  @apply absolute top-0 left-0 w-1 h-1 border-t border-l border-primary/10;
+  @apply absolute top-0 left-0 w-1 h-1 border-t border-l border-primary/5;
 }
 .hud-border::after {
   content: '';
-  @apply absolute bottom-0 right-0 w-1 h-1 border-b border-r border-primary/10;
+  @apply absolute bottom-0 right-0 w-1 h-1 border-b border-r border-primary/5;
 }
