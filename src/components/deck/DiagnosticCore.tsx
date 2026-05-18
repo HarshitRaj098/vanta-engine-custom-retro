@@ -2,11 +2,12 @@
 
 import React, { useState } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Zap, Activity, RefreshCw, Binary, BrainCircuit, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Zap, Activity, RefreshCw, Binary, BrainCircuit, ShieldCheck, AlertTriangle, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { aiDiagnosticFix } from '@/ai/flows/ai-diagnostic-fix';
 import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
 
 export const DiagnosticCore = () => {
   const { state } = useEngine();
@@ -52,7 +53,7 @@ export const DiagnosticCore = () => {
           <TabsList className="bg-black/40 border border-white/5 p-0 h-7 rounded-md mb-4 overflow-hidden shrink-0">
             <TabsTrigger value="report" className="flex-1 text-[8px] uppercase font-bold h-full data-[state=active]:bg-primary/20 data-[state=active]:text-primary rounded-none">Analysis</TabsTrigger>
             <TabsTrigger value="health" className="flex-1 text-[8px] uppercase font-bold h-full data-[state=active]:bg-primary/20 data-[state=active]:text-primary rounded-none">Machine Health</TabsTrigger>
-            <TabsTrigger value="logs" className="flex-1 text-[8px] uppercase font-bold h-full data-[state=active]:bg-primary/20 data-[state=active]:text-primary rounded-none">Event Bus</TabsTrigger>
+            <TabsTrigger value="logs" className="flex-1 text-[8px] uppercase font-bold h-full data-[state=active]:bg-primary/20 data-[state=active]:text-primary rounded-none">Machine Timeline</TabsTrigger>
           </TabsList>
 
           <TabsContent value="report" className="flex-1 flex flex-col gap-4 mt-0 overflow-hidden">
@@ -139,17 +140,26 @@ export const DiagnosticCore = () => {
              </div>
           </TabsContent>
 
-          <TabsContent value="logs" className="flex-1 bg-black/60 rounded-md border border-white/5 p-4 mt-0 font-code text-[9px] space-y-2 overflow-auto terminal-scroll">
-            {state.events.slice(0, 15).map((e, i) => (
-              <div key={i} className="flex justify-between border-b border-white/[0.03] pb-1.5 group">
-                <div className="flex items-center gap-2">
-                   {e.severity === 'error' && <AlertTriangle className="w-2.5 h-2.5 text-destructive" />}
-                   <span className="text-white/40 truncate max-w-[140px]">{e.type}</span>
+          <TabsContent value="logs" className="flex-1 bg-black/60 rounded-md border border-white/5 p-4 mt-0 font-code text-[9px] space-y-3 overflow-auto terminal-scroll">
+            {state.events.slice(0, 30).map((e, i) => (
+              <div key={i} className="border-b border-white/[0.03] pb-2 group">
+                <div className="flex justify-between mb-1">
+                   <div className="flex items-center gap-2">
+                      <span className="text-primary/60 text-[7px] font-bold uppercase tracking-tighter">[{e.source}]</span>
+                      <span className="text-white/40 truncate max-w-[140px]">{e.type}</span>
+                   </div>
+                   <span className={cn(
+                      "text-[7px] font-bold uppercase",
+                      e.severity === 'info' ? 'text-primary/60' : e.severity === 'warning' ? 'text-yellow-500/60' : 'text-destructive/60'
+                   )}>{e.severity}</span>
                 </div>
-                <span className={cn(
-                   "text-[8px] font-bold uppercase",
-                   e.severity === 'info' ? 'text-primary/60' : e.severity === 'warning' ? 'text-yellow-500/60' : 'text-destructive/60'
-                )}>{e.severity}</span>
+                <div className="flex items-center justify-between text-[7px] opacity-20 group-hover:opacity-40 transition-opacity">
+                   <div className="flex items-center gap-1">
+                      <Clock className="w-2 h-2" />
+                      <span>{format(e.timestamp, 'HH:mm:ss.SSS')}</span>
+                   </div>
+                   <span>WS:{e.workspace}</span>
+                </div>
               </div>
             ))}
           </TabsContent>

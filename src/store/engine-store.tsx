@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
-import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
+import { VantaProcess, SubsystemType, VantaEvent, VantaEventType, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 type Action =
   | { type: 'BOOT_SYSTEM'; restoredState?: Partial<MachineState> }
@@ -11,7 +11,7 @@ type Action =
   | { type: 'UPDATE_PROCESS'; pid: string; updates: Partial<VantaProcess> }
   | { type: 'REMOVE_PROCESS'; pid: string }
   | { type: 'SET_ACTIVE'; pid: string }
-  | { type: 'ADD_EVENT'; event: Omit<VantaEvent, 'id' | 'timestamp'> }
+  | { type: 'ADD_EVENT'; event: Omit<VantaEvent, 'id' | 'timestamp' | 'workspace'> }
   | { type: 'ADD_LOG'; pid: string; log: string; stream: 'stdout' | 'stderr' }
   | { type: 'SAVE_SNAPSHOT'; name: string }
   | { type: 'SET_PRESET'; preset: string };
@@ -70,9 +70,10 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       break;
     case 'ADD_PROCESS':
       if (Object.keys(state.processes).length >= MAX_PROCESSES) {
-         // Governance Trigger: Reject spawn if limit reached
          const govEvent: VantaEvent = {
            id: Math.random().toString(36).substr(2, 9),
+           source: 'core:governance',
+           workspace: state.registry.machineId,
            timestamp: Date.now(),
            type: 'core:governance_alert',
            payload: { message: 'PROCESS_LIMIT_EXCEEDED' },
@@ -112,6 +113,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
         ...action.event,
         id: Math.random().toString(36).substr(2, 9),
         timestamp: Date.now(),
+        workspace: state.registry.machineId,
       };
       newState = { ...state, events: [newEvent, ...state.events].slice(0, MAX_EVENT_LOGS) };
       break;
@@ -208,6 +210,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     
     dispatch({ type: 'ADD_PROCESS', process: newProc });
     dispatch({ type: 'ADD_EVENT', event: { 
+      source: 'subsystem.supervisor',
       type: 'subsystem:spawn', 
       payload: { pid, type, name },
       severity: 'info'
@@ -228,6 +231,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     if (!proc) return;
     dispatch({ type: 'UPDATE_PROCESS', pid, updates: { status: 'stopping' } });
     dispatch({ type: 'ADD_EVENT', event: { 
+      source: 'subsystem.supervisor',
       type: 'subsystem:exit', 
       payload: { pid, name: proc.name },
       severity: 'warning'
@@ -244,6 +248,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const setMode = useCallback((mode: OperationalMode) => {
     dispatch({ type: 'SET_MODE', mode });
     dispatch({ type: 'ADD_EVENT', event: { 
+      source: 'core.router',
       type: 'system:mode_change', 
       payload: { mode },
       severity: 'info'
@@ -253,6 +258,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const saveSnapshot = useCallback((name: string) => {
     dispatch({ type: 'SAVE_SNAPSHOT', name });
     dispatch({ type: 'ADD_EVENT', event: { 
+      source: 'core.registry',
       type: 'system:snapshot_save', 
       payload: { name },
       severity: 'info'
@@ -263,6 +269,13 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const saved = localStorage.getItem('VANTA_MACHINE_STATE');
     const restored = saved ? JSON.parse(saved) : undefined;
     dispatch({ type: 'BOOT_SYSTEM', restoredState: restored });
+    
+    dispatch({ type: 'ADD_EVENT', event: { 
+      source: 'core.init',
+      type: 'system:snapshot_load', 
+      payload: { message: restored ? 'STATE_RESTORED' : 'COLD_BOOT' },
+      severity: 'info'
+    }});
   }, []);
 
   const executeCommand = useCallback((cmd: string) => {
@@ -313,6 +326,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         break;
       default:
         dispatch({ type: 'ADD_EVENT', event: { 
+          source: 'core.router',
           type: 'subsystem:error', 
           payload: { message: `CORE_ROUTER_ERR: ${action}` },
           severity: 'error'

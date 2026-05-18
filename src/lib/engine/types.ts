@@ -17,25 +17,29 @@ export interface VantaProcess {
   lastRestart?: number;
 }
 
-export type VantaEvent = {
+export type VantaEventType = 
+  | 'subsystem:spawn' 
+  | 'subsystem:exit' 
+  | 'subsystem:error'
+  | 'subsystem:crash'
+  | 'terminal:signal' 
+  | 'core:telemetry' 
+  | 'ai:diagnostic' 
+  | 'system:mode_change'
+  | 'system:snapshot_save'
+  | 'system:snapshot_load'
+  | 'network:port_open'
+  | 'core:governance_alert';
+
+export interface VantaEvent {
   id: string;
+  source: string;
+  type: VantaEventType;
   timestamp: number;
-  type: 
-    | 'subsystem:spawn' 
-    | 'subsystem:exit' 
-    | 'subsystem:error'
-    | 'subsystem:crash'
-    | 'terminal:signal' 
-    | 'core:telemetry' 
-    | 'ai:diagnostic' 
-    | 'system:mode_change'
-    | 'system:snapshot_save'
-    | 'system:snapshot_load'
-    | 'network:port_open'
-    | 'core:governance_alert';
+  workspace: string;
   payload: any;
   severity: 'info' | 'warning' | 'error' | 'critical';
-};
+}
 
 export interface MachineSnapshot {
   id: string;
