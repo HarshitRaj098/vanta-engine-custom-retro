@@ -5,24 +5,24 @@
 @layer base {
   :root {
     --background: 230 15% 3%;
-    --foreground: 230 10% 90%;
+    --foreground: 230 10% 85%;
     --card: 230 15% 4%;
-    --card-foreground: 230 10% 95%;
+    --card-foreground: 230 10% 90%;
     --popover: 230 15% 2%;
-    --popover-foreground: 230 10% 95%;
-    --primary: 213 100% 50%;
+    --popover-foreground: 230 10% 90%;
+    --primary: 213 100% 45%;
     --primary-foreground: 230 10% 98%;
     --secondary: 230 10% 6%;
     --secondary-foreground: 230 10% 98%;
     --muted: 230 10% 8%;
-    --muted-foreground: 230 10% 45%;
-    --accent: 176 100% 45%;
+    --muted-foreground: 230 10% 40%;
+    --accent: 176 100% 40%;
     --accent-foreground: 230 10% 4%;
-    --destructive: 0 84% 50%;
+    --destructive: 0 84% 45%;
     --destructive-foreground: 230 10% 98%;
-    --border: 230 10% 12%;
-    --input: 230 10% 12%;
-    --ring: 213 100% 50%;
+    --border: 230 10% 10%;
+    --input: 230 10% 10%;
+    --ring: 213 100% 45%;
     --radius: 0.1rem;
   }
 }
@@ -37,13 +37,13 @@
 }
 
 .terminal-scroll::-webkit-scrollbar {
-  width: 3px;
+  width: 2px;
 }
 .terminal-scroll::-webkit-scrollbar-track {
-  @apply bg-black/40;
+  @apply bg-transparent;
 }
 .terminal-scroll::-webkit-scrollbar-thumb {
-  @apply bg-primary/20 rounded-full;
+  @apply bg-primary/10 rounded-full;
 }
 
 .crt-overlay {
@@ -52,24 +52,24 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%),
-              linear-gradient(90deg, rgba(255, 0, 0, 0.005), rgba(0, 255, 0, 0.002), rgba(0, 0, 255, 0.005));
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.02) 50%),
+              linear-gradient(90deg, rgba(255, 0, 0, 0.002), rgba(0, 255, 0, 0.001), rgba(0, 0, 255, 0.002));
   background-size: 100% 3px, 3px 100%;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.03;
+  opacity: 0.02;
 }
 
 .scanline {
   width: 100%;
-  height: 100px;
+  height: 60px;
   z-index: 9998;
-  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.01) 50%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.005) 50%, transparent 100%);
   position: fixed;
   top: 0;
-  animation: scanline 12s linear infinite;
+  animation: scanline 20s linear infinite;
   pointer-events: none;
-  opacity: 0.02;
+  opacity: 0.01;
 }
 
 @keyframes scanline {
@@ -78,17 +78,30 @@
 }
 
 .vanta-panel {
-  @apply bg-black/40 border border-white/[0.03] backdrop-blur-md rounded-sm transition-all duration-300;
+  @apply bg-black/20 border border-white/[0.02] backdrop-blur-xl rounded-sm transition-all duration-300;
 }
 
 .vanta-panel-header {
-  @apply h-8 px-3 border-b border-white/[0.03] flex items-center justify-between bg-white/[0.01];
+  @apply h-7 px-3 border-b border-white/[0.02] flex items-center justify-between bg-white/[0.005];
 }
 
 .text-tactical {
-  @apply font-bold uppercase tracking-[0.15em] text-[9px];
+  @apply font-medium uppercase tracking-[0.2em] text-[8px] text-muted-foreground/60;
 }
 
 .text-code-tactical {
-  @apply font-code text-[10px] tracking-tight;
+  @apply font-code text-[9px] tracking-tight;
+}
+
+.hud-border {
+  @apply border border-white/5 relative;
+}
+
+.hud-border::before {
+  content: '';
+  @apply absolute top-0 left-0 w-1 h-1 border-t border-l border-primary/20;
+}
+.hud-border::after {
+  content: '';
+  @apply absolute bottom-0 right-0 w-1 h-1 border-b border-r border-primary/20;
 }

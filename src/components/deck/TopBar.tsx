@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Clock, Shield, Circle, Cpu, Database } from 'lucide-react';
+import { Clock, Cpu, Database, Activity } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const TopBar = () => {
@@ -17,45 +17,45 @@ export const TopBar = () => {
   }, []);
 
   return (
-    <header className="h-9 border-b border-white/[0.05] flex items-center justify-between px-4 bg-black/95 backdrop-blur-xl relative z-50 shrink-0">
-      <div className="flex items-center gap-10">
-        <div className="flex items-center gap-3">
-          <div className="w-3.5 h-3.5 rounded-sm border border-primary/20 flex items-center justify-center bg-primary/5">
+    <header className="h-8 border-b border-white/[0.03] flex items-center justify-between px-4 bg-black/95 relative z-50 shrink-0">
+      <div className="flex items-center gap-12">
+        <div className="flex items-center gap-3 group">
+          <div className="w-2.5 h-2.5 rounded-full border border-primary/10 flex items-center justify-center bg-primary/[0.02]">
              <div className={cn(
-               "w-1 h-1 rounded-full animate-pulse",
-               state.registry.coreHealth > 50 ? "bg-primary" : "bg-yellow-500"
+               "w-1 h-1 rounded-full",
+               state.registry.coreHealth > 80 ? "bg-primary animate-pulse" : "bg-yellow-500"
              )} />
           </div>
-          <h1 className="text-[10px] font-bold tracking-[0.4em] uppercase text-white/70">
-            {state.registry.machineId} <span className="text-primary/40 font-code font-normal ml-2">READY</span>
+          <h1 className="text-[9px] font-bold tracking-[0.3em] uppercase text-white/40 group-hover:text-white/60 transition-colors">
+            {state.registry.machineId}
           </h1>
         </div>
 
-        <div className="flex items-center gap-6 text-[8px] font-code uppercase tracking-widest text-muted-foreground/40">
+        <div className="flex items-center gap-8 text-[7px] font-code uppercase tracking-widest text-muted-foreground/30">
           <div className="flex items-center gap-2">
-            <Cpu className="w-2.5 h-2.5" />
-            <span>LOAD: <span className="text-white/60">{load.toFixed(1)}%</span></span>
+            <Cpu className="w-2.5 h-2.5 opacity-20" />
+            <span>LOAD <span className="text-white/40 ml-1">{load.toFixed(1)}%</span></span>
           </div>
           <div className="flex items-center gap-2">
-            <Database className="w-2.5 h-2.5" />
-            <span>MEM: <span className="text-white/60">{256 + Object.keys(state.processes).length * 12}MB</span></span>
+            <Database className="w-2.5 h-2.5 opacity-20" />
+            <span>MEM <span className="text-white/40 ml-1">{256 + Object.keys(state.processes).length * 12}MB</span></span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-6">
-        <div className="flex items-center gap-4 text-tactical">
-          <div className="flex items-center gap-2 text-muted-foreground/30 font-code">
-            <Clock className="w-3 h-3" />
+      <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 text-[7px] font-code text-muted-foreground/20">
+            <Clock className="w-2.5 h-2.5" />
             <span>{Math.floor(state.registry.uptime / 60).toString().padStart(2, '0')}:{(state.registry.uptime % 60).toString().padStart(2, '0')}</span>
           </div>
           
-          <div className="flex items-center gap-2 group cursor-default">
-             <Circle className={cn(
-               "w-1.5 h-1.5",
-               state.registry.signalLock ? "fill-green-500/40 text-green-500/20" : "fill-destructive/40 text-destructive/20"
+          <div className="flex items-center gap-2">
+             <div className={cn(
+               "w-1 h-1 rounded-full",
+               state.registry.signalLock ? "bg-primary/20" : "bg-destructive/20"
              )} />
-             <span className="text-[8px] text-muted-foreground/20">SIGNAL: {state.registry.signalLock ? 'LOK' : 'LST'}</span>
+             <span className="text-[7px] font-bold tracking-[0.2em] text-muted-foreground/20">SIGNAL OK</span>
           </div>
         </div>
       </div>
