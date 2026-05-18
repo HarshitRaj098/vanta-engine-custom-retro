@@ -1,15 +1,19 @@
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode } from 'react';
-import { VantaProcess, SubsystemType, VantaEvent } from '@/lib/engine/types';
+import { VantaProcess, SubsystemType, VantaEvent, OperationalMode } from '@/lib/engine/types';
 
 interface EngineState {
   processes: Record<string, VantaProcess>;
   activeProcessId: string | null;
   events: VantaEvent[];
+  currentMode: OperationalMode;
+  isBooted: boolean;
 }
 
 type Action =
+  | { type: 'BOOT_SYSTEM' }
+  | { type: 'SET_MODE'; mode: OperationalMode }
   | { type: 'ADD_PROCESS'; process: VantaProcess }
   | { type: 'UPDATE_PROCESS'; pid: string; updates: Partial<VantaProcess> }
   | { type: 'REMOVE_PROCESS'; pid: string }
@@ -21,10 +25,16 @@ const initialState: EngineState = {
   processes: {},
   activeProcessId: null,
   events: [],
+  currentMode: 'system',
+  isBooted: false,
 };
 
 function engineReducer(state: EngineState, action: Action): EngineState {
   switch (action.type) {
+    case 'BOOT_SYSTEM':
+      return { ...state, isBooted: true };
+    case 'SET_MODE':
+      return { ...state, currentMode: action.mode };
     case 'ADD_PROCESS':
       return {
         ...state,
@@ -74,6 +84,9 @@ const EngineContext = createContext<{
   spawn: (type: SubsystemType, name: string) => void;
   kill: (pid: string) => void;
   setActive: (pid: string) => void;
+  setMode: (mode: OperationalMode) => void;
+  boot: () => void;
+  executeCommand: (cmd: string) => void;
   dispatch: React.Dispatch<Action>;
 } | null>(null);
 
@@ -119,8 +132,47 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: 'SET_ACTIVE', pid });
   }, []);
 
+  const setMode = useCallback((mode: OperationalMode) => {
+    dispatch({ type: 'SET_MODE', mode });
+    dispatch({ type: 'ADD_EVENT', event: { type: 'system:mode_change', payload: { mode } } });
+  }, []);
+
+  const boot = useCallback(() => {
+    dispatch({ type: 'BOOT_SYSTEM' });
+  }, []);
+
+  const executeCommand = useCallback((cmd: string) => {
+    const [action, ...args] = cmd.toLowerCase().trim().split(' ');
+    
+    switch(action) {
+      case 'spawn':
+        const type = args[0] as SubsystemType;
+        const name = args[1] || `${type.toUpperCase()}_CORE`;
+        if (['service', 'automation', 'network', 'execution', 'surface'].includes(type)) {
+          spawn(type, name);
+        }
+        break;
+      case 'mode':
+        const mode = args[0] as OperationalMode;
+        if (['build', 'system', 'network', 'terminal', 'diagnostic'].includes(mode)) {
+          setMode(mode);
+        }
+        break;
+      case 'kill':
+        if (args[0]) kill(args[0]);
+        break;
+      case 'clear':
+        if (state.activeProcessId) {
+           dispatch({ type: 'UPDATE_PROCESS', pid: state.activeProcessId, updates: { stdout: [], stderr: [] } });
+        }
+        break;
+      default:
+        console.log("UNKNOWN_COMMAND:", cmd);
+    }
+  }, [spawn, kill, setMode, state.activeProcessId]);
+
   return (
-    <EngineContext.Provider value={{ state, spawn, kill, setActive, dispatch }}>
+    <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, dispatch }}>
       {children}
     </EngineContext.Provider>
   );
