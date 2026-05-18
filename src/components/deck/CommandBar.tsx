@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Terminal, ChevronRight, Database, Search } from 'lucide-react';
+import { Terminal, ChevronRight, Database, Search, Cpu } from 'lucide-react';
 
 export const CommandBar = () => {
   const { state, executeCommand } = useEngine();
@@ -30,8 +30,8 @@ export const CommandBar = () => {
   return (
     <footer className="h-10 border-t border-white/5 bg-black flex items-center gap-4 px-4 relative z-50 shrink-0">
       <div className="flex items-center gap-2 shrink-0">
-        <Database className="w-3 h-3 text-primary/40" />
-        <span className="text-[8px] font-code uppercase tracking-widest text-muted-foreground/40 font-bold">CORE_IN</span>
+        <Cpu className="w-3 h-3 text-primary/40" />
+        <span className="text-[8px] font-code uppercase tracking-widest text-muted-foreground/40 font-bold">BUS_ROUTER</span>
       </div>
 
       <div className="flex-1 flex items-center bg-white/[0.02] rounded-sm px-3 h-7 border border-white/5 focus-within:border-primary/30 transition-all group">
@@ -41,7 +41,7 @@ export const CommandBar = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Command: [spawn service, mode network, preset web, clear]"
+          placeholder="Route Signal: [spawn unit, mode diagnostic, preset secure, kill pid, clear]"
           className="flex-1 bg-transparent border-none outline-none text-[10px] font-code text-white/80 placeholder:text-white/10 uppercase tracking-widest"
         />
         <div className="flex items-center gap-2 ml-2 opacity-20">
@@ -51,7 +51,7 @@ export const CommandBar = () => {
 
       <div className="flex items-center gap-4 shrink-0 px-2">
         <div className="flex items-center gap-1.5 text-[8px] font-code uppercase tracking-widest text-muted-foreground/40">
-           <span>Nodes: <span className="text-white/60">{Object.keys(state.processes).length}</span></span>
+           <span>Subsystems: <span className="text-white/60">{Object.keys(state.processes).length}</span></span>
         </div>
       </div>
     </footer>

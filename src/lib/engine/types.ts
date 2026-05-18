@@ -32,13 +32,23 @@ export type VantaEvent = {
   severity: 'info' | 'warning' | 'error' | 'critical';
 };
 
+/**
+ * MachineRegistry tracks the single source of truth for the environment.
+ */
+export interface MachineRegistry {
+  machineId: string;
+  os: string;
+  kernelVersion: string;
+  uptime: number;
+  coreTemp: number;
+  activePreset: string | null;
+}
+
 export interface MachineState {
   isBooted: boolean;
   currentMode: OperationalMode;
+  registry: MachineRegistry;
   processes: Record<string, VantaProcess>;
   activeProcessId: string | null;
   events: VantaEvent[];
-  activePreset: string | null;
-  coreTemp: number;
-  uptime: number;
 }

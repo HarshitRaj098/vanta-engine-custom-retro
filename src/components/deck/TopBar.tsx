@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Cpu, Database, Network, Clock, Shield, Target, Activity } from 'lucide-react';
+import { Cpu, Database, Network, Clock, Shield, Target, Activity, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const TopBar = () => {
@@ -24,8 +24,8 @@ export const TopBar = () => {
           <Target className="w-3.5 h-3.5 text-primary" />
           <div className="flex flex-col">
             <h1 className="text-[10px] font-bold tracking-[0.3em] uppercase leading-none">
-              Vanta<span className="text-primary">Engine</span>
-              <span className="ml-3 text-muted-foreground/40 font-code font-normal text-[8px] tracking-widest">{state.activePreset || 'DEFAULT_OPS'}</span>
+              {state.registry.machineId} <span className="text-primary">ENGINE</span>
+              <span className="ml-3 text-muted-foreground/40 font-code font-normal text-[8px] tracking-widest">{state.registry.activePreset}</span>
             </h1>
           </div>
         </div>
@@ -42,8 +42,10 @@ export const TopBar = () => {
             <span className="text-muted-foreground">Mem: <span className="text-white font-bold">{(256 + processCount * 12).toFixed(0)}MB</span></span>
           </div>
           <div className="flex items-center gap-2 group">
-            <Activity className="w-2.5 h-2.5 text-green-500/60 group-hover:text-green-500 transition-colors" />
-            <span className="text-muted-foreground">Flow: <span className="text-green-500 font-bold">STABLE</span></span>
+            <Zap className="w-2.5 h-2.5 text-accent/60 group-hover:text-accent transition-colors" />
+            <span className={cn("font-code", state.registry.coreTemp > 65 ? "text-destructive" : "text-muted-foreground")}>
+              {state.registry.coreTemp.toFixed(1)}°C
+            </span>
           </div>
         </div>
       </div>
@@ -52,11 +54,11 @@ export const TopBar = () => {
         <div className="flex items-center gap-4 text-[8px] font-code uppercase tracking-widest">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Clock className="w-2.5 h-2.5" />
-            <span>{Math.floor(state.uptime / 60).toString().padStart(2, '0')}:{(state.uptime % 60).toString().padStart(2, '0')}</span>
+            <span>{Math.floor(state.registry.uptime / 60).toString().padStart(2, '0')}:{(state.registry.uptime % 60).toString().padStart(2, '0')}</span>
           </div>
           <div className="flex items-center gap-2 px-2 py-0.5 bg-primary/5 border border-primary/20 rounded-sm">
             <Shield className="w-2.5 h-2.5 text-primary/60" />
-            <span className="text-primary font-bold">SEC_ALPHA</span>
+            <span className="text-primary font-bold">CORE_SEC</span>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
-import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState } from '@/lib/engine/types';
+import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState, MachineRegistry } from '@/lib/engine/types';
 
 type Action =
   | { type: 'BOOT_SYSTEM' }
@@ -15,15 +15,22 @@ type Action =
   | { type: 'ADD_LOG'; pid: string; log: string; stream: 'stdout' | 'stderr' }
   | { type: 'SET_PRESET'; preset: string };
 
+const initialRegistry: MachineRegistry = {
+  machineId: 'VANTA-DECK-01',
+  os: 'VantaOS v2.4',
+  kernelVersion: '6.1.0-vanta-core',
+  uptime: 0,
+  coreTemp: 38,
+  activePreset: 'DEFAULT_OPS'
+};
+
 const initialState: MachineState = {
   isBooted: false,
   currentMode: 'system',
+  registry: initialRegistry,
   processes: {},
   activeProcessId: null,
   events: [],
-  activePreset: null,
-  coreTemp: 38,
-  uptime: 0,
 };
 
 function engineReducer(state: MachineState, action: Action): MachineState {
@@ -31,11 +38,14 @@ function engineReducer(state: MachineState, action: Action): MachineState {
     case 'BOOT_SYSTEM':
       return { ...state, isBooted: true };
     case 'TICK_SYSTEM':
-      const tempDelta = Math.random() > 0.5 ? 0.1 : -0.1;
+      const tempDelta = Math.random() > 0.5 ? 0.05 : -0.05;
       return { 
         ...state, 
-        uptime: state.uptime + 1,
-        coreTemp: Math.min(85, Math.max(30, state.coreTemp + tempDelta))
+        registry: {
+          ...state.registry,
+          uptime: state.registry.uptime + 1,
+          coreTemp: Math.min(85, Math.max(30, state.registry.coreTemp + tempDelta))
+        }
       };
     case 'SET_MODE':
       return { ...state, currentMode: action.mode };
@@ -84,7 +94,10 @@ function engineReducer(state: MachineState, action: Action): MachineState {
         },
       };
     case 'SET_PRESET':
-      return { ...state, activePreset: action.preset };
+      return { 
+        ...state, 
+        registry: { ...state.registry, activePreset: action.preset } 
+      };
     default:
       return state;
   }
@@ -104,6 +117,7 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
+  // Core Tick System (Kernel Simulation)
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
@@ -133,14 +147,15 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info'
     }});
 
+    // Simulated I/O Lifecycle
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
         memoryUsage: 20 + Math.random() * 80,
         cpuUsage: 2 + Math.random() * 10
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[VANTACORE] Subsystem Bound: ${name} (PID:${pid})`, stream: 'stdout' });
-    }, 1200);
+      dispatch({ type: 'ADD_LOG', pid, log: `[VANTACORE] SUBSYSTEM_INIT_SUCCESS: ${name} (PID:${pid})`, stream: 'stdout' });
+    }, 800);
   }, []);
 
   const kill = useCallback((pid: string) => {
@@ -154,7 +169,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }});
     setTimeout(() => {
       dispatch({ type: 'REMOVE_PROCESS', pid });
-    }, 600);
+    }, 400);
   }, [state.processes]);
 
   const setActive = useCallback((pid: string) => {
@@ -174,11 +189,12 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: 'BOOT_SYSTEM' });
     dispatch({ type: 'ADD_EVENT', event: { 
       type: 'subsystem:spawn', 
-      payload: { pid: 'KERNEL', type: 'service', name: 'CORE_KERNEL' },
+      payload: { pid: 'KERNEL', type: 'service', name: 'CORE_BUS' },
       severity: 'info' 
     }});
   }, []);
 
+  // VantaCore Command Router
   const executeCommand = useCallback((cmd: string) => {
     const parts = cmd.toLowerCase().trim().split(' ');
     const action = parts[0];
@@ -188,7 +204,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       case 'spawn':
         const type = args[0] as SubsystemType;
         if (['service', 'automation', 'network', 'execution', 'surface'].includes(type)) {
-          spawn(type, args[1] || `${type.toUpperCase()}_CORE`);
+          spawn(type, args[1] || `${type.toUpperCase()}_UNIT`);
         }
         break;
       case 'mode':
@@ -200,6 +216,13 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       case 'kill':
         if (args[0]) kill(args[0].toUpperCase());
         break;
+      case 'preset':
+        const preset = args[0]?.toUpperCase();
+        if (preset) {
+          dispatch({ type: 'SET_PRESET', preset });
+          dispatch({ type: 'ADD_EVENT', event: { type: 'system:preset_load', payload: { preset }, severity: 'info' } });
+        }
+        break;
       case 'clear':
         if (state.activeProcessId) {
            dispatch({ type: 'UPDATE_PROCESS', pid: state.activeProcessId, updates: { stdout: [], stderr: [] } });
@@ -208,7 +231,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       default:
         dispatch({ type: 'ADD_EVENT', event: { 
           type: 'subsystem:error', 
-          payload: { message: `CORE_INVALID_SIGNAL: ${action}` },
+          payload: { message: `CORE_ROUTER_ERR: ${action}` },
           severity: 'error'
         }});
     }
