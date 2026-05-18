@@ -1,9 +1,10 @@
-export type UnitType = 'service' | 'automation' | 'network' | 'execution' | 'surface' | 'pi-node';
+export type UnitType = 'service' | 'automation' | 'network' | 'execution' | 'surface' | 'pi-node' | 'doom' | 'graphics';
 
-export type OperationalMode = 'build' | 'system' | 'network' | 'terminal' | 'diagnostics';
+export type OperationalMode = 'build' | 'system' | 'network' | 'terminal' | 'diagnostics' | 'surface';
 
 export interface VantaProcess {
   pid: string;
+  ppid?: string;
   name: string;
   type: UnitType;
   status: 'initializing' | 'running' | 'stopping' | 'stopped' | 'error';
@@ -15,6 +16,7 @@ export interface VantaProcess {
   startTime: number;
   crashCount: number;
   lastRestart?: number;
+  command?: string;
 }
 
 export type VantaEventType = 
@@ -29,7 +31,8 @@ export type VantaEventType =
   | 'system:snapshot_save'
   | 'system:snapshot_load'
   | 'network:port_open'
-  | 'core:governance_alert';
+  | 'core:governance_alert'
+  | 'execution:surface_init';
 
 export interface VantaEvent {
   id: string;
@@ -49,6 +52,7 @@ export interface MachineSnapshot {
   processes: Array<{
     name: string;
     type: UnitType;
+    pid: string;
   }>;
 }
 

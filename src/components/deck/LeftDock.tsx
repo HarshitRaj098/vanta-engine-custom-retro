@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Cpu, Radio, Terminal, Zap, Layout } from 'lucide-react';
+import { Cpu, Radio, Terminal, Zap, Layout, Monitor } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { OperationalMode } from '@/lib/engine/types';
@@ -13,6 +13,7 @@ export const LeftDock = () => {
   // LOCK: Permanent Operational Modes
   const modes: Array<{ id: OperationalMode; label: string; icon: any; shortcut: string }> = [
     { id: 'build', label: 'Build', icon: Layout, shortcut: 'B' },
+    { id: 'surface', label: 'Surface', icon: Monitor, shortcut: 'F' },
     { id: 'system', label: 'System', icon: Cpu, shortcut: 'S' },
     { id: 'network', label: 'Network', icon: Radio, shortcut: 'N' },
     { id: 'terminal', label: 'Terminal', icon: Terminal, shortcut: 'T' },

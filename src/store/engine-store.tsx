@@ -1,13 +1,12 @@
-
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 /**
- * VANTA ENGINE PROTOCOL - AGENCY PHASE
+ * VANTA ENGINE PROTOCOL - EXECUTION REALITY
  * Restoring human ownership over computation.
- * Transparent, mechanical, and inhabitable.
+ * This is a living computational habitat.
  */
 
 type Action =
@@ -24,14 +23,14 @@ type Action =
   | { type: 'SET_PRESET'; preset: string };
 
 const initialRegistry: MachineRegistry = {
-  machineId: 'VANTA-DECK-01',
-  os: 'VantaOS v2.5',
-  kernelVersion: '6.2.0-vanta-stable',
+  machineId: 'VANTA-DECK-PRO',
+  os: 'VantaOS v3.0 (Kernel Reality)',
+  kernelVersion: '6.5.0-vanta-execution',
   uptime: 0,
-  coreTemp: 38,
+  coreTemp: 32,
   coreHealth: 100,
   signalLock: true,
-  activePreset: 'STABLE_OPS',
+  activePreset: 'EXECUTION_READY',
   snapshots: []
 };
 
@@ -44,8 +43,8 @@ const initialState: MachineState = {
   events: [],
 };
 
-const MAX_UNITS = 12;
-const MAX_EVENT_LOGS = 100;
+const MAX_UNITS = 24;
+const MAX_EVENT_LOGS = 200;
 
 function engineReducer(state: MachineState, action: Action): MachineState {
   let newState = { ...state };
@@ -68,13 +67,13 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       };
       break;
     case 'TICK_SYSTEM':
-      const tempDelta = Math.random() > 0.5 ? 0.01 : -0.01;
+      const tempDelta = (Math.random() - 0.45) * 0.1;
       newState = { 
         ...state, 
         registry: {
           ...state.registry,
           uptime: state.registry.uptime + 1,
-          coreTemp: Math.min(85, Math.max(30, state.registry.coreTemp + tempDelta)),
+          coreTemp: Math.min(85, Math.max(28, state.registry.coreTemp + tempDelta)),
         }
       };
       break;
@@ -89,7 +88,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
            workspace: state.registry.machineId,
            timestamp: Date.now(),
            type: 'core:governance_alert',
-           payload: { message: 'UNIT_LIMIT_REACHED' },
+           payload: { message: 'PROCESS_LIMIT_EXCEEDED' },
            severity: 'warning'
          };
          return { ...state, events: [govEvent, ...state.events].slice(0, MAX_EVENT_LOGS) };
@@ -139,7 +138,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
           ...state.processes,
           [action.pid]: {
             ...proc,
-            [action.stream]: [...proc[action.stream], action.log].slice(-500),
+            [action.stream]: [...proc[action.stream], action.log].slice(-1000),
           },
         },
       };
@@ -150,13 +149,13 @@ function engineReducer(state: MachineState, action: Action): MachineState {
         name: action.name,
         timestamp: Date.now(),
         mode: state.currentMode,
-        processes: Object.values(state.processes).map(p => ({ name: p.name, type: p.type }))
+        processes: Object.values(state.processes).map(p => ({ name: p.name, type: p.type, pid: p.pid }))
       };
       newState = {
         ...state,
         registry: {
           ...state.registry,
-          snapshots: [...(state.registry.snapshots || []), newSnapshot].slice(-10)
+          snapshots: [...(state.registry.snapshots || []), newSnapshot].slice(-20)
         }
       };
       break;
@@ -190,7 +189,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
 
 const EngineContext = createContext<{
   state: MachineState;
-  spawn: (type: UnitType, name: string) => void;
+  spawn: (type: UnitType, name: string, command?: string) => void;
   kill: (pid: string) => void;
   setActive: (pid: string) => void;
   setMode: (mode: OperationalMode) => void;
@@ -207,24 +206,39 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     if (state.isBooted) {
       const interval = setInterval(() => {
         dispatch({ type: 'TICK_SYSTEM' });
+        
+        // Dynamic process telemetry simulation
+        Object.values(state.processes).forEach(p => {
+          if (p.status === 'running') {
+            const cpuMod = (Math.random() - 0.5) * 2;
+            const memMod = (Math.random() - 0.5) * 5;
+            dispatch({ type: 'UPDATE_PROCESS', pid: p.pid, updates: {
+              cpuUsage: Math.max(0.1, Math.min(100, p.cpuUsage + cpuMod)),
+              memoryUsage: Math.max(1, p.memoryUsage + memMod)
+            }});
+          }
+        });
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [state.isBooted]);
+  }, [state.isBooted, state.processes]);
 
-  const spawn = useCallback((type: UnitType, name: string) => {
-    const pid = Math.random().toString(36).substr(2, 4).toUpperCase();
+  const spawn = useCallback((type: UnitType, name: string, command?: string) => {
+    const pid = Math.floor(Math.random() * 90000 + 10000).toString();
     const isPi = type === 'pi-node';
+    const isDoom = type === 'doom';
     
     const newProc: VantaProcess = {
       pid,
+      ppid: '1',
       name,
       type,
       status: 'initializing',
       stdout: [],
       stderr: [],
       startTime: Date.now(),
-      port: isPi ? 2221 + (Object.keys(state.processes).filter(p => state.processes[p].type === 'pi-node').length) : (type === 'service' || type === 'surface' ? 3000 + Math.floor(Math.random() * 100) : undefined),
+      command: command || `${type} ${name.toLowerCase()}`,
+      port: (type === 'service' || type === 'surface' || isPi) ? (isPi ? 2221 : 3000) + Math.floor(Math.random() * 1000) : undefined,
       memoryUsage: 0,
       cpuUsage: 0,
       crashCount: 0
@@ -232,33 +246,32 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     
     dispatch({ type: 'ADD_PROCESS', process: newProc });
     dispatch({ type: 'ADD_EVENT', event: { 
-      source: 'unit.supervisor',
+      source: 'kernel.supervisor',
       type: 'unit:spawn', 
       payload: { pid, type, name },
       severity: 'info'
     }});
 
-    if (isPi) {
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] INITIATING VIRTUAL PI-NODE BOOT...`, stream: 'stdout' });
-      dispatch({ type: 'ADD_LOG', pid, log: `[KERNEL] Broadcom BCM2837 core recognized.`, stream: 'stdout' });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Mounting /root (ext4) on /dev/vda1...`, stream: 'stdout' });
-      dispatch({ type: 'ADD_LOG', pid, log: `[NETWORK] Enabling wlan0 interface...`, stream: 'stdout' });
+    if (isDoom) {
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] DOOM_EXEC: INITIATING ENGINE V1.1`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] MAPPING WAD: DOOM.WAD`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] SOUND_INIT: INITIALIZING OPL3 EMULATION`, stream: 'stdout' });
     }
 
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
-        memoryUsage: isPi ? 128 : 10 + Math.random() * 15,
-        cpuUsage: isPi ? 8 : 1 + Math.random() * 2
+        memoryUsage: isDoom ? 512 : (isPi ? 128 : 24 + Math.random() * 40),
+        cpuUsage: isDoom ? 85 : (isPi ? 8 : 2 + Math.random() * 10)
       } });
       
-      if (isPi) {
-        dispatch({ type: 'ADD_LOG', pid, log: `[READY] SSH Server active on port ${newProc.port}.`, stream: 'stdout' });
-        dispatch({ type: 'ADD_LOG', pid, log: `[READY] Pi Node operational. Terminal attached.`, stream: 'stdout' });
-      } else {
-        dispatch({ type: 'ADD_LOG', pid, log: `[READY] Unit online: ${name} (${pid})`, stream: 'stdout' });
+      const readyMsg = isDoom ? `[READY] DOOM OPERATIONAL. PIPELINE ATTACHED.` : `[READY] Unit online: ${name} (PID:${pid})`;
+      dispatch({ type: 'ADD_LOG', pid, log: readyMsg, stream: 'stdout' });
+      
+      if (isDoom) {
+        setMode('surface');
       }
-    }, isPi ? 1500 : 400);
+    }, isDoom ? 2000 : 400);
   }, [state.processes]);
 
   const kill = useCallback((pid: string) => {
@@ -266,7 +279,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     if (!proc) return;
     dispatch({ type: 'UPDATE_PROCESS', pid, updates: { status: 'stopping' } });
     dispatch({ type: 'ADD_EVENT', event: { 
-      source: 'unit.supervisor',
+      source: 'kernel.supervisor',
       type: 'unit:exit', 
       payload: { pid, name: proc.name },
       severity: 'warning'
@@ -312,49 +325,40 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const executeCommand = useCallback((cmd: string) => {
-    const parts = cmd.toLowerCase().trim().split(/\s+/);
-    const action = parts[0];
+    const parts = cmd.trim().split(/\s+/);
+    const action = parts[0].toLowerCase();
     const args = parts.slice(1);
     
-    if (cmd.includes('create pi node') || cmd.includes('spawn pi')) {
-       spawn('pi-node', `PI-NODE-0${Object.values(state.processes).filter(p => p.type === 'pi-node').length + 1}`);
-       return;
+    if (action === 'doom' || cmd.toLowerCase() === 'run doom') {
+      spawn('doom', 'DOOM_EXEC');
+      return;
     }
 
     switch(action) {
       case 'spawn':
         const type = args[0] as UnitType;
         const name = (args[1] || `${type.toUpperCase()}_UNIT`).toUpperCase();
-        if (['service', 'automation', 'network', 'execution', 'surface', 'pi-node'].includes(type)) {
-          spawn(type, name);
+        spawn(type, name);
+        break;
+      case 'ps':
+        if (state.activeProcessId) {
+          dispatch({ type: 'ADD_LOG', pid: state.activeProcessId, log: `PID  PPID  TYPE      STATUS   NAME`, stream: 'stdout' });
+          Object.values(state.processes).forEach(p => {
+             dispatch({ type: 'ADD_LOG', pid: state.activeProcessId, log: `${p.pid.padEnd(5)} ${ (p.ppid || '1').padEnd(5) } ${ p.type.padEnd(9) } ${ p.status.padEnd(8) } ${ p.name }`, stream: 'stdout' });
+          });
         }
+        break;
+      case 'top':
+        setMode('system');
         break;
       case 'mode':
         const mode = args[0] as OperationalMode;
-        if (['build', 'system', 'network', 'terminal', 'diagnostics'].includes(mode)) {
+        if (['build', 'system', 'network', 'terminal', 'diagnostics', 'surface'].includes(mode)) {
           setMode(mode);
         }
         break;
       case 'kill':
-        if (args[0]) kill(args[0].toUpperCase());
-        break;
-      case 'snapshot':
-        if (args[0] === 'save' && args[1]) {
-          saveSnapshot(args[1].toUpperCase());
-        }
-        break;
-      case 'analyze':
-      case 'link':
-        if (state.currentMode !== 'diagnostics') setMode('diagnostics');
-        dispatch({ 
-          type: 'ADD_EVENT', 
-          event: { 
-            source: 'coproc.alpha', 
-            type: 'ai:coprocessor_signal', 
-            payload: { message: 'MANUAL_LINK_REQUESTED' },
-            severity: 'info' 
-          } 
-        });
+        if (args[0]) kill(args[0]);
         break;
       case 'clear':
         if (state.activeProcessId) {
@@ -365,7 +369,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         dispatch({ type: 'ADD_EVENT', event: { 
           source: 'core.router',
           type: 'unit:error', 
-          payload: { message: `PROTOCOL_ERROR: INVALID_CMD [${action}]` },
+          payload: { message: `EXEC_ERROR: INVALID_CMD [${action}]` },
           severity: 'error'
         }});
     }
