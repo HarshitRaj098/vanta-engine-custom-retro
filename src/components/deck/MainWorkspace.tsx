@@ -21,13 +21,13 @@ export const MainWorkspace = () => {
                 <div className="vanta-panel-header">
                    <div className="flex items-center gap-2">
                       <div className="w-1 h-1 rounded-full bg-primary/40" />
-                      <span className="text-tactical">Operational Preview</span>
+                      <span className="text-tactical text-primary/60">Operational Preview</span>
                    </div>
                 </div>
                 <div className="flex-1 flex flex-col items-center justify-center bg-black/10">
                    <Monitor className="w-8 h-8 text-white/[0.02] mb-4" />
                    <div className="text-center opacity-10">
-                     <p className="text-tactical">Stream Offline</p>
+                     <p className="text-tactical tracking-widest">Stream Ready</p>
                    </div>
                 </div>
              </div>
@@ -50,10 +50,10 @@ export const MainWorkspace = () => {
                        <Database className="w-3 h-3 text-muted-foreground/40" />
                        <span className="text-tactical">Machine Registry</span>
                     </div>
-                    <span className="text-[7px] font-code opacity-10 uppercase">Snapshots: {state.registry.snapshots?.length || 0}</span>
+                    <span className="text-[7px] font-code opacity-10 uppercase">Snapshots: {state.registry?.snapshots?.length || 0}</span>
                  </div>
                  <div className="space-y-3 flex-1 overflow-auto terminal-scroll pr-2">
-                    {(state.registry.snapshots || []).map(s => (
+                    {(state.registry?.snapshots || []).map(s => (
                        <div key={s.id} className="p-3 bg-white/[0.01] border border-white/[0.02] rounded-sm hover:border-primary/20 transition-all group">
                           <div className="flex justify-between items-start mb-2">
                              <span className="text-[10px] font-bold text-white/40">{s.name}</span>
@@ -66,10 +66,10 @@ export const MainWorkspace = () => {
                           </div>
                        </div>
                     ))}
-                    {(!state.registry.snapshots || state.registry.snapshots.length === 0) && (
+                    {(!state.registry?.snapshots || state.registry.snapshots.length === 0) && (
                       <div className="h-full flex flex-col items-center justify-center opacity-[0.02]">
                          <Shield className="w-6 h-6 mb-4" />
-                         <span className="text-tactical">No Recorded States</span>
+                         <span className="text-tactical">No Registry Entries</span>
                       </div>
                     )}
                  </div>
@@ -110,7 +110,7 @@ export const MainWorkspace = () => {
             <div className="flex-1 vanta-panel flex flex-col items-center justify-center bg-black/10 relative">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(26,128,255,0.02),transparent_70%)]" />
               <Shield className="w-10 h-10 mb-6 text-white/[0.01]" />
-              <p className="text-tactical">Machine Analysis Buffer</p>
+              <p className="text-tactical text-primary/20">Machine Analysis Buffer</p>
             </div>
             <DiagnosticCore />
           </div>
@@ -119,7 +119,7 @@ export const MainWorkspace = () => {
         return (
           <div className="h-full flex flex-col items-center justify-center opacity-[0.01] animate-pulse">
             <Shield className="w-16 h-16 mb-8 text-primary" />
-            <h2 className="text-sm font-bold uppercase tracking-[1em] text-primary">Terminal_Attached</h2>
+            <h2 className="text-sm font-bold uppercase tracking-[1em] text-primary">Terminal Attached</h2>
           </div>
         );
       default:

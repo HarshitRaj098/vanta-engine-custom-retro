@@ -23,7 +23,7 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
         <TerminalIcon className="w-10 h-10 mb-4 opacity-5" />
         <p className="tracking-[0.5em] text-[8px] uppercase font-bold opacity-30 text-center leading-relaxed">
           Select Unit to Attach<br/>
-          <span className="text-[7px] opacity-40 font-code font-normal">Awaiting operational session</span>
+          <span className="text-[7px] opacity-20 font-code font-normal">Awaiting operational session</span>
         </p>
       </div>
     );
@@ -40,7 +40,7 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
           </div>
           <div className="h-2 w-px bg-white/5" />
           <div className="flex items-center gap-2">
-            <span className="text-[8px] uppercase font-bold text-muted-foreground/30">ID:{activeProc.pid}</span>
+            <span className="text-[8px] uppercase font-bold text-muted-foreground/20">ID:{activeProc.pid}</span>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -50,7 +50,7 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
               {activeProc.status === 'running' ? 'Active' : 'Offline'}
             </span>
           </div>
-          <button onClick={() => kill(activeProc.pid)} className="p-0.5 hover:text-destructive transition-colors opacity-20 hover:opacity-100">
+          <button onClick={() => kill(activeProc.pid)} className="p-0.5 hover:text-destructive transition-colors opacity-10 hover:opacity-100">
             <XCircle className="w-3 h-3" />
           </button>
         </div>
@@ -63,7 +63,7 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
               <span className="text-[8px] text-muted-foreground/10 select-none w-8 text-right font-code tracking-tighter">{(i + 1).toString().padStart(4, '0')}</span>
               <span className={cn(
                 "whitespace-pre-wrap transition-colors",
-                line.startsWith('[SYSTEM]') ? "text-primary/60" : "text-white/60 group-hover/line:text-white/90"
+                line.startsWith('[SYSTEM]') ? "text-primary/40" : "text-white/40 group-hover/line:text-white/90"
               )}>
                 {line}
               </span>
@@ -81,7 +81,7 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
           {activeProc.status === 'running' && (
             <div className="flex gap-4 mt-2">
               <span className="text-[8px] text-primary/10 select-none w-8 text-right font-code">{'>'}</span>
-              <span className="w-1.5 h-3 bg-primary/20 animate-pulse" />
+              <span className="w-1.5 h-3 bg-primary/10 animate-pulse" />
             </div>
           )}
         </div>

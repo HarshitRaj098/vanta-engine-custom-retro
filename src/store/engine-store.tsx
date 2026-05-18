@@ -46,12 +46,12 @@ function engineReducer(state: MachineState, action: Action): MachineState {
   switch (action.type) {
     case 'BOOT_SYSTEM':
       const restored = action.restoredState || {};
-      const restoredRegistry = restored.registry || {};
+      const restoredRegistry = (restored.registry || {}) as Partial<MachineRegistry>;
       
       newState = { 
         ...state, 
         isBooted: true,
-        currentMode: restored.currentMode || 'system',
+        currentMode: (restored.currentMode || 'system') as OperationalMode,
         activeProcessId: restored.activeProcessId || null,
         registry: {
           ...initialRegistry,
@@ -61,15 +61,13 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       };
       break;
     case 'TICK_SYSTEM':
-      const tempDelta = Math.random() > 0.5 ? 0.05 : -0.05;
-      const healthFluctuation = Math.random() > 0.95 ? -0.1 : 0.02;
+      const tempDelta = Math.random() > 0.5 ? 0.02 : -0.02;
       newState = { 
         ...state, 
         registry: {
           ...state.registry,
           uptime: state.registry.uptime + 1,
           coreTemp: Math.min(85, Math.max(30, state.registry.coreTemp + tempDelta)),
-          coreHealth: Math.min(100, Math.max(0, state.registry.coreHealth + healthFluctuation))
         }
       };
       break;
@@ -230,8 +228,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         memoryUsage: 15 + Math.random() * 40,
         cpuUsage: 1 + Math.random() * 5
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit attached: ${name} (ID:${pid})`, stream: 'stdout' });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Operational calibration complete.`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit ready: ${name} (ID:${pid})`, stream: 'stdout' });
     }, 450);
   }, []);
 
@@ -293,7 +290,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const executeCommand = useCallback((cmd: string) => {
-    const parts = cmd.toLowerCase().trim().split(' ');
+    const parts = cmd.toLowerCase().trim().split(/\s+/);
     const action = parts[0];
     const args = parts.slice(1);
     

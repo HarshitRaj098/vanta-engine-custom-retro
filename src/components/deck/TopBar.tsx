@@ -11,7 +11,7 @@ export const TopBar = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setLoad(prev => Math.max(5, Math.min(95, prev + (Math.random() - 0.5) * 2)));
+      setLoad(prev => Math.max(5, Math.min(95, prev + (Math.random() - 0.5) * 1.5)));
     }, 3000);
     return () => clearInterval(interval);
   }, []);
@@ -23,39 +23,39 @@ export const TopBar = () => {
           <div className="w-2.5 h-2.5 rounded-sm border border-primary/20 flex items-center justify-center bg-primary/[0.02]">
              <div className={cn(
                "w-1 h-1 rounded-sm",
-               state.registry.coreHealth > 80 ? "bg-primary animate-pulse" : "bg-yellow-500/60"
+               (state.registry?.coreHealth || 100) > 80 ? "bg-primary/60" : "bg-yellow-500/40"
              )} />
           </div>
-          <h1 className="text-[9px] font-bold tracking-[0.3em] uppercase text-white/30 group-hover:text-white/50 transition-colors">
-            {state.registry.machineId}
+          <h1 className="text-[9px] font-bold tracking-[0.3em] uppercase text-white/20 group-hover:text-white/40 transition-colors">
+            {state.registry?.machineId || 'VANTA-DECK'}
           </h1>
         </div>
 
-        <div className="flex items-center gap-8 text-[7px] font-code uppercase tracking-widest text-muted-foreground/20">
+        <div className="flex items-center gap-8 text-[7px] font-code uppercase tracking-widest text-muted-foreground/10">
           <div className="flex items-center gap-2">
             <Cpu className="w-2.5 h-2.5 opacity-10" />
-            <span>LOAD <span className="text-white/30 ml-1">{load.toFixed(1)}%</span></span>
+            <span>LOAD <span className="text-white/20 ml-1">{load.toFixed(1)}%</span></span>
           </div>
           <div className="flex items-center gap-2">
             <Database className="w-2.5 h-2.5 opacity-10" />
-            <span>MEM <span className="text-white/30 ml-1">{256 + Object.keys(state.processes).length * 12}MB</span></span>
+            <span>MEM <span className="text-white/20 ml-1">{256 + Object.keys(state.processes || {}).length * 12}MB</span></span>
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-8">
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 text-[7px] font-code text-muted-foreground/20">
+          <div className="flex items-center gap-2 text-[7px] font-code text-muted-foreground/10">
             <Clock className="w-2.5 h-2.5" />
-            <span>{Math.floor(state.registry.uptime / 60).toString().padStart(2, '0')}:{(state.registry.uptime % 60).toString().padStart(2, '0')}</span>
+            <span>{Math.floor((state.registry?.uptime || 0) / 60).toString().padStart(2, '0')}:{( (state.registry?.uptime || 0) % 60).toString().padStart(2, '0')}</span>
           </div>
           
           <div className="flex items-center gap-2">
              <Shield className={cn(
-               "w-2.5 h-2.5 opacity-20",
-               state.registry.signalLock ? "text-primary" : "text-destructive"
+               "w-2.5 h-2.5 opacity-10",
+               state.registry?.signalLock ? "text-primary" : "text-destructive"
              )} />
-             <span className="text-[7px] font-bold tracking-[0.2em] text-muted-foreground/10">READY</span>
+             <span className="text-[7px] font-bold tracking-[0.2em] text-muted-foreground/5">SYSTEM_READY</span>
           </div>
         </div>
       </div>

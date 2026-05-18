@@ -6,9 +6,9 @@ import { TerminalMatrix } from './TerminalMatrix';
 import { CommandBar } from './CommandBar';
 import { Terminal as TerminalIcon, Maximize2, Minimize2, ShieldCheck, AlertCircle, Server, Activity as ActivityIcon, Share2, Database, Layout } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { SubsystemType } from '@/lib/engine/types';
+import { UnitType } from '@/lib/engine/types';
 
-const UNIT_ICONS: Record<SubsystemType, any> = {
+const UNIT_ICONS: Record<UnitType, any> = {
   service: Server,
   automation: ActivityIcon,
   network: Share2,
@@ -22,6 +22,7 @@ export const BottomTerminal = () => {
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
+      // ALT + [1-9] selection logic
       if (e.altKey && /^[1-9]$/.test(e.key)) {
         const index = parseInt(e.key) - 1;
         const pids = Object.keys(state.processes || {});
@@ -31,6 +32,7 @@ export const BottomTerminal = () => {
         }
       }
       
+      // Meta + T shortcut for terminal focus
       if (e.key === 't' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setMode('terminal');
@@ -51,7 +53,7 @@ export const BottomTerminal = () => {
         <div className="flex items-center gap-6 h-full">
           <div className="flex items-center gap-2.5 pr-6 border-r border-white/[0.03] h-full">
             <TerminalIcon className="w-3 h-3 text-primary opacity-20" />
-            <span className="text-tactical">PTY.01</span>
+            <span className="text-tactical opacity-40">PTY.01</span>
           </div>
           
           <div className="flex items-center h-full overflow-hidden">
@@ -74,7 +76,7 @@ export const BottomTerminal = () => {
                   <span className="truncate max-w-[80px]">{p.name}</span>
                   {p.status === 'error' && <AlertCircle className="w-2 h-2 text-destructive" />}
                   {isActive && (
-                    <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-primary/40" />
+                    <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-primary/40" />
                   )}
                 </button>
               );
@@ -83,9 +85,9 @@ export const BottomTerminal = () => {
         </div>
         
         <div className="flex items-center gap-4">
-           <div className="flex items-center gap-2 opacity-10">
+           <div className="flex items-center gap-2 opacity-5">
               <ShieldCheck className="w-2.5 h-2.5 text-primary" />
-              <span className="text-[7px] font-bold uppercase tracking-widest text-primary">SECURE_LINK</span>
+              <span className="text-[7px] font-bold uppercase tracking-widest text-primary">SECURE</span>
            </div>
           <button 
             onClick={() => setExpanded(!expanded)}
