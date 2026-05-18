@@ -36,7 +36,6 @@
   }
 }
 
-/* Terminal & HUD Refinements */
 .terminal-scroll::-webkit-scrollbar {
   width: 3px;
 }
@@ -53,42 +52,29 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
-              linear-gradient(90deg, rgba(255, 0, 0, 0.01), rgba(0, 255, 0, 0.005), rgba(0, 0, 255, 0.01));
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%),
+              linear-gradient(90deg, rgba(255, 0, 0, 0.005), rgba(0, 255, 0, 0.002), rgba(0, 0, 255, 0.005));
   background-size: 100% 3px, 3px 100%;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.05; /* Reduced for 1-hour session comfort */
+  opacity: 0.03;
 }
 
 .scanline {
   width: 100%;
   height: 100px;
   z-index: 9998;
-  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.02) 50%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba(26, 128, 255, 0.01) 50%, transparent 100%);
   position: fixed;
   top: 0;
-  animation: scanline 8s linear infinite;
+  animation: scanline 12s linear infinite;
   pointer-events: none;
-  opacity: 0.05; /* Reduced for 1-hour session comfort */
+  opacity: 0.02;
 }
 
 @keyframes scanline {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(100vh); }
-}
-
-@keyframes flicker {
-  0% { opacity: 0.98; }
-  100% { opacity: 1; }
-}
-
-.animate-flicker {
-  animation: flicker 0.15s infinite alternate;
-}
-
-.hud-accent-top {
-  @apply absolute top-0 left-1/2 -translate-x-1/2 w-32 h-px bg-primary/20;
 }
 
 .vanta-panel {
