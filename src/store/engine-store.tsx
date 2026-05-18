@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
-import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState, MachineRegistry } from '@/lib/engine/types';
+import { VantaProcess, SubsystemType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 type Action =
   | { type: 'BOOT_SYSTEM'; restoredState?: Partial<MachineState> }
@@ -13,6 +13,8 @@ type Action =
   | { type: 'SET_ACTIVE'; pid: string }
   | { type: 'ADD_EVENT'; event: Omit<VantaEvent, 'id' | 'timestamp'> }
   | { type: 'ADD_LOG'; pid: string; log: string; stream: 'stdout' | 'stderr' }
+  | { type: 'SAVE_SNAPSHOT'; name: string }
+  | { type: 'LOAD_SNAPSHOT'; snapshotId: string }
   | { type: 'SET_PRESET'; preset: string };
 
 const initialRegistry: MachineRegistry = {
@@ -21,7 +23,8 @@ const initialRegistry: MachineRegistry = {
   kernelVersion: '6.2.0-vanta-tactical',
   uptime: 0,
   coreTemp: 38,
-  activePreset: 'QUIET_OPS'
+  activePreset: 'QUIET_OPS',
+  snapshots: []
 };
 
 const initialState: MachineState = {
@@ -34,7 +37,7 @@ const initialState: MachineState = {
 };
 
 function engineReducer(state: MachineState, action: Action): MachineState {
-  let newState = state;
+  let newState = { ...state };
 
   switch (action.type) {
     case 'BOOT_SYSTEM':
@@ -108,6 +111,22 @@ function engineReducer(state: MachineState, action: Action): MachineState {
         },
       };
       break;
+    case 'SAVE_SNAPSHOT':
+      const newSnapshot: MachineSnapshot = {
+        id: Math.random().toString(36).substr(2, 4).toUpperCase(),
+        name: action.name,
+        timestamp: Date.now(),
+        mode: state.currentMode,
+        processes: Object.values(state.processes).map(p => ({ name: p.name, type: p.type }))
+      };
+      newState = {
+        ...state,
+        registry: {
+          ...state.registry,
+          snapshots: [...state.registry.snapshots, newSnapshot]
+        }
+      };
+      break;
     case 'SET_PRESET':
       newState = { 
         ...state, 
@@ -118,7 +137,6 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       return state;
   }
 
-  // Persist critical state
   if (typeof window !== 'undefined') {
     localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
       currentMode: newState.currentMode,
@@ -138,6 +156,7 @@ const EngineContext = createContext<{
   setMode: (mode: OperationalMode) => void;
   boot: () => void;
   executeCommand: (cmd: string) => void;
+  saveSnapshot: (name: string) => void;
   dispatch: React.Dispatch<Action>;
 } | null>(null);
 
@@ -164,6 +183,9 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       stderr: [],
       startTime: Date.now(),
       port: type === 'service' || type === 'surface' ? 3000 + Math.floor(Math.random() * 100) : undefined,
+      memoryUsage: 0,
+      cpuUsage: 0,
+      crashCount: 0
     };
     
     dispatch({ type: 'ADD_PROCESS', process: newProc });
@@ -210,10 +232,18 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     }});
   }, []);
 
+  const saveSnapshot = useCallback((name: string) => {
+    dispatch({ type: 'SAVE_SNAPSHOT', name });
+    dispatch({ type: 'ADD_EVENT', event: { 
+      type: 'system:snapshot_save', 
+      payload: { name },
+      severity: 'info'
+    }});
+  }, []);
+
   const boot = useCallback(() => {
     const saved = localStorage.getItem('VANTA_MACHINE_STATE');
     const restored = saved ? JSON.parse(saved) : undefined;
-    
     dispatch({ type: 'BOOT_SYSTEM', restoredState: restored });
   }, []);
 
@@ -238,11 +268,20 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       case 'kill':
         if (args[0]) kill(args[0].toUpperCase());
         break;
+      case 'snapshot':
+        if (args[0] === 'save' && args[1]) {
+          saveSnapshot(args[1].toUpperCase());
+        }
+        break;
       case 'preset':
         const preset = args[0]?.toUpperCase();
-        if (preset) {
+        if (preset === 'WEB') {
+           spawn('surface', 'FRONTEND_01');
+           spawn('service', 'API_CORE');
+           spawn('execution', 'DB_DATA');
+           setMode('build');
+        } else if (preset) {
           dispatch({ type: 'SET_PRESET', preset });
-          dispatch({ type: 'ADD_EVENT', event: { type: 'system:preset_load', payload: { preset }, severity: 'info' } });
         }
         break;
       case 'clear':
@@ -257,10 +296,10 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
           severity: 'error'
         }});
     }
-  }, [spawn, kill, setMode, state.activeProcessId]);
+  }, [spawn, kill, setMode, saveSnapshot, state.activeProcessId]);
 
   return (
-    <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, dispatch }}>
+    <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, saveSnapshot, dispatch }}>
       {children}
     </EngineContext.Provider>
   );

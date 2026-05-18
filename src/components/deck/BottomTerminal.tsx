@@ -4,14 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
 import { TerminalMatrix } from './TerminalMatrix';
 import { CommandBar } from './CommandBar';
-import { Terminal as TerminalIcon, Maximize2, Minimize2, Activity, HardDrive } from 'lucide-react';
+import { Terminal as TerminalIcon, Maximize2, Minimize2, Activity, HardDrive, ShieldCheck, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const BottomTerminal = () => {
   const [expanded, setExpanded] = useState(false);
   const { state, setActive, setMode } = useEngine();
 
-  // Keyboard shortcut to toggle expansion
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 't' && (e.metaKey || e.ctrlKey)) {
@@ -49,9 +48,10 @@ export const BottomTerminal = () => {
               >
                 <div className={cn(
                   "w-1 h-1 rounded-full",
-                  state.activeProcessId === p.pid ? "bg-primary" : "bg-white/10"
+                  p.status === 'error' ? "bg-destructive animate-pulse" : (state.activeProcessId === p.pid ? "bg-primary" : "bg-white/10")
                 )} />
-                {p.name}
+                <span className="truncate max-w-[80px]">{p.name}</span>
+                {p.status === 'error' && <AlertCircle className="w-2 h-2 text-destructive" />}
                 {state.activeProcessId === p.pid && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary animate-pulse" />
                 )}
@@ -68,8 +68,8 @@ export const BottomTerminal = () => {
         
         <div className="flex items-center gap-4">
            <div className="flex items-center gap-2 px-2.5 py-1 bg-white/[0.03] rounded-sm border border-white/[0.05] opacity-50">
-              <HardDrive className="w-3 h-3 text-accent" />
-              <span className="text-tactical text-accent/80">Mounted</span>
+              <ShieldCheck className="w-3 h-3 text-primary" />
+              <span className="text-tactical text-primary/80">Secure_Link</span>
            </div>
           <button 
             onClick={() => setExpanded(!expanded)}
