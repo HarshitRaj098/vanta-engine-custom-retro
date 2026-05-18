@@ -45,7 +45,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       };
       break;
     case 'TICK_SYSTEM':
-      const tempDelta = Math.random() > 0.5 ? 0.02 : -0.02;
+      const tempDelta = Math.random() > 0.5 ? 0.05 : -0.05;
       newState = { 
         ...state, 
         registry: {
@@ -215,11 +215,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const restored = saved ? JSON.parse(saved) : undefined;
     
     dispatch({ type: 'BOOT_SYSTEM', restoredState: restored });
-    dispatch({ type: 'ADD_EVENT', event: { 
-      type: 'system:mode_change', 
-      payload: { mode: restored?.currentMode || 'system' },
-      severity: 'info' 
-    }});
   }, []);
 
   const executeCommand = useCallback((cmd: string) => {

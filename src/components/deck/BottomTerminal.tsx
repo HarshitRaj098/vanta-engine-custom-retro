@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
 import { TerminalMatrix } from './TerminalMatrix';
 import { CommandBar } from './CommandBar';
-import { Terminal as TerminalIcon, Maximize2, Minimize2, Cpu, Activity } from 'lucide-react';
+import { Terminal as TerminalIcon, Maximize2, Minimize2, Activity, HardDrive } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const BottomTerminal = () => {
@@ -25,49 +25,63 @@ export const BottomTerminal = () => {
 
   return (
     <div className={cn(
-      "border-t border-white/5 bg-black transition-all duration-300 flex flex-col relative z-50 shrink-0",
-      expanded ? "h-[60%]" : "h-48"
+      "border-t border-white/[0.08] bg-black transition-all duration-500 flex flex-col relative z-50 shrink-0",
+      expanded ? "h-[65%]" : "h-56"
     )}>
-      <div className="flex items-center justify-between px-4 h-8 bg-black/60 border-b border-white/5 shrink-0">
-        <div className="flex items-center gap-4 h-full">
-          <div className="flex items-center gap-2 pr-4 border-r border-white/5">
-            <TerminalIcon className="w-3 h-3 text-primary/60" />
-            <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-primary/60">PTY_BUS</span>
+      <div className="flex items-center justify-between px-4 h-9 bg-black/80 border-b border-white/[0.05] shrink-0">
+        <div className="flex items-center gap-6 h-full">
+          <div className="flex items-center gap-2.5 pr-6 border-r border-white/[0.05] h-full">
+            <TerminalIcon className="w-3.5 h-3.5 text-primary opacity-60" />
+            <span className="text-tactical text-primary/60">PTY_BUS_01</span>
           </div>
           
-          <div className="flex items-center gap-1 h-full overflow-hidden">
+          <div className="flex items-center gap-1.5 h-full overflow-hidden">
             {Object.values(state.processes).map(p => (
               <button
                 key={p.pid}
                 onClick={() => setActive(p.pid)}
                 className={cn(
-                  "px-3 h-full flex items-center gap-2 text-[8px] font-bold uppercase tracking-widest transition-all border-r border-white/5",
+                  "px-4 h-full flex items-center gap-2.5 text-tactical transition-all relative group",
                   state.activeProcessId === p.pid 
-                    ? "bg-primary/10 text-primary border-b border-b-primary" 
-                    : "text-muted-foreground/30 hover:bg-white/5 hover:text-white/50"
+                    ? "bg-primary/10 text-primary" 
+                    : "text-muted-foreground/30 hover:bg-white/[0.02] hover:text-white/40"
                 )}
               >
+                <div className={cn(
+                  "w-1 h-1 rounded-full",
+                  state.activeProcessId === p.pid ? "bg-primary" : "bg-white/10"
+                )} />
                 {p.name}
+                {state.activeProcessId === p.pid && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary animate-pulse" />
+                )}
               </button>
             ))}
+            {Object.keys(state.processes).length === 0 && (
+              <span className="text-tactical opacity-20 flex items-center gap-2">
+                <Activity className="w-3 h-3" />
+                Awaiting Session Mount
+              </span>
+            )}
           </div>
         </div>
         
-        <div className="flex items-center gap-3">
-           <div className="flex items-center gap-2 px-2 py-0.5 bg-white/5 rounded-sm border border-white/5 opacity-40">
-              <Activity className="w-2.5 h-2.5 text-accent" />
-              <span className="text-[7px] font-code uppercase font-bold">Streaming_Live</span>
+        <div className="flex items-center gap-4">
+           <div className="flex items-center gap-2 px-2.5 py-1 bg-white/[0.03] rounded-sm border border-white/[0.05] opacity-50">
+              <HardDrive className="w-3 h-3 text-accent" />
+              <span className="text-tactical text-accent/80">Mounted</span>
            </div>
           <button 
             onClick={() => setExpanded(!expanded)}
-            className="p-1 hover:bg-white/5 rounded transition-all text-muted-foreground/40 hover:text-white"
+            className="p-1.5 hover:bg-white/[0.05] rounded transition-all text-muted-foreground/30 hover:text-white/60"
           >
-            {expanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+            {expanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-hidden bg-[#010101]">
+      <div className="flex-1 overflow-hidden bg-[#020202] relative">
+        <div className="absolute top-0 left-0 w-full h-px bg-primary/10 z-10" />
         <TerminalMatrix className="h-full border-none rounded-none" />
       </div>
 

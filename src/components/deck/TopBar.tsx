@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Cpu, Database, Network, Clock, Shield, Target, Activity, Zap, Activity as Heartbeat } from 'lucide-react';
+import { Cpu, Database, Network, Clock, Shield, Zap, Activity, Monitor, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const TopBar = () => {
@@ -18,50 +18,54 @@ export const TopBar = () => {
   }, []);
 
   return (
-    <header className="h-10 border-b border-white/5 flex items-center justify-between px-4 bg-black/90 backdrop-blur-md relative z-50 shrink-0">
-      <div className="flex items-center gap-10">
+    <header className="h-9 border-b border-white/[0.05] flex items-center justify-between px-4 bg-black/95 backdrop-blur-xl relative z-50 shrink-0">
+      <div className="flex items-center gap-12">
         <div className="flex items-center gap-3">
-          <div className="w-4 h-4 rounded-sm border border-primary/40 flex items-center justify-center bg-primary/5">
-             <div className="w-1.5 h-1.5 bg-primary animate-pulse" />
+          <div className="relative group cursor-crosshair">
+            <div className="w-3.5 h-3.5 rounded-sm border border-primary/40 flex items-center justify-center bg-primary/10 transition-all group-hover:border-primary">
+               <div className="w-1.5 h-1.5 bg-primary animate-pulse" />
+            </div>
           </div>
           <div className="flex flex-col">
-            <h1 className="text-[10px] font-bold tracking-[0.4em] uppercase leading-none text-white/90">
-              {state.registry.machineId} <span className="text-primary/60 font-code font-normal">:: ENGINE_CORE</span>
+            <h1 className="text-[10px] font-bold tracking-[0.5em] uppercase leading-none text-white/90">
+              {state.registry.machineId} <span className="text-primary/60 font-code font-normal">OPERATIONAL</span>
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-8 text-[8px] font-code uppercase tracking-widest font-bold">
-          <div className="flex items-center gap-2 group cursor-default">
-            <Cpu className="w-3 h-3 text-primary/40 group-hover:text-primary transition-colors" />
-            <span className="text-muted-foreground/40">CPU: <span className="text-white/80">{load.toFixed(1)}%</span></span>
+        <div className="flex items-center gap-8 text-tactical">
+          <div className="flex items-center gap-2.5 opacity-60 hover:opacity-100 transition-opacity">
+            <Cpu className="w-3 h-3 text-primary/60" />
+            <span className="text-muted-foreground/40">CPU: <span className="text-white/80 font-code tracking-tight">{load.toFixed(1)}%</span></span>
           </div>
-          <div className="flex items-center gap-2 group cursor-default">
-            <Database className="w-3 h-3 text-accent/40 group-hover:text-accent transition-colors" />
-            <span className="text-muted-foreground/40">MEM: <span className="text-white/80">{256 + processCount * 12}MB</span></span>
+          <div className="flex items-center gap-2.5 opacity-60 hover:opacity-100 transition-opacity">
+            <Database className="w-3 h-3 text-accent/60" />
+            <span className="text-muted-foreground/40">MEM: <span className="text-white/80 font-code tracking-tight">{256 + processCount * 12}MB</span></span>
           </div>
-          <div className="flex items-center gap-2 group cursor-default">
-            <Zap className={cn("w-3 h-3 transition-colors", state.registry.coreTemp > 65 ? "text-destructive" : "text-primary/40")} />
-            <span className={cn("font-code", state.registry.coreTemp > 65 ? "text-destructive" : "text-muted-foreground/40")}>
-              TEMP: <span className="text-white/80">{state.registry.coreTemp.toFixed(1)}°C</span>
+          <div className="flex items-center gap-2.5 opacity-60 hover:opacity-100 transition-opacity">
+            <Zap className={cn("w-3 h-3 transition-colors", state.registry.coreTemp > 65 ? "text-destructive" : "text-primary/60")} />
+            <span className={cn(state.registry.coreTemp > 65 ? "text-destructive" : "text-muted-foreground/40")}>
+              TMP: <span className="text-white/80 font-code tracking-tight">{state.registry.coreTemp.toFixed(1)}°C</span>
             </span>
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-6">
-        <div className="flex items-center gap-5 text-[8px] font-code uppercase tracking-widest font-bold">
-          <div className="flex items-center gap-2 text-muted-foreground/40">
+        <div className="flex items-center gap-6 text-tactical">
+          <div className="flex items-center gap-2 text-muted-foreground/30 font-code">
             <Clock className="w-3 h-3" />
             <span>{Math.floor(state.registry.uptime / 60).toString().padStart(2, '0')}:{(state.registry.uptime % 60).toString().padStart(2, '0')}</span>
           </div>
-          <div className="flex items-center gap-2 px-2 py-0.5 bg-primary/5 border border-primary/20 rounded-sm">
+          
+          <div className="flex items-center gap-2 px-2.5 py-0.5 bg-primary/5 border border-primary/20 rounded-sm">
             <Shield className="w-3 h-3 text-primary/60" />
-            <span className="text-primary tracking-tighter">CORE_SEC_LOCK</span>
+            <span className="text-primary text-[8px] tracking-[0.2em]">SECURED</span>
           </div>
-          <div className="flex items-center gap-2 text-muted-foreground/20">
-             <Heartbeat className="w-3 h-3 animate-[pulse_1.5s_infinite]" />
-             <span>SYNC_OK</span>
+
+          <div className="flex items-center gap-2 group cursor-default">
+             <Circle className="w-2 h-2 fill-green-500/40 text-green-500/20 animate-pulse" />
+             <span className="text-muted-foreground/20 group-hover:text-muted-foreground/40 transition-colors">V_SIGNAL: LOCK</span>
           </div>
         </div>
       </div>
