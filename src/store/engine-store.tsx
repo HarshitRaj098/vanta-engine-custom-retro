@@ -14,7 +14,6 @@ type Action =
   | { type: 'ADD_EVENT'; event: Omit<VantaEvent, 'id' | 'timestamp'> }
   | { type: 'ADD_LOG'; pid: string; log: string; stream: 'stdout' | 'stderr' }
   | { type: 'SAVE_SNAPSHOT'; name: string }
-  | { type: 'LOAD_SNAPSHOT'; snapshotId: string }
   | { type: 'SET_PRESET'; preset: string };
 
 const initialRegistry: MachineRegistry = {
@@ -23,6 +22,8 @@ const initialRegistry: MachineRegistry = {
   kernelVersion: '6.2.0-vanta-tactical',
   uptime: 0,
   coreTemp: 38,
+  coreHealth: 100,
+  signalLock: true,
   activePreset: 'QUIET_OPS',
   snapshots: []
 };
@@ -35,6 +36,10 @@ const initialState: MachineState = {
   activeProcessId: null,
   events: [],
 };
+
+// Resource Governance Limits
+const MAX_PROCESSES = 8;
+const MAX_EVENT_LOGS = 100;
 
 function engineReducer(state: MachineState, action: Action): MachineState {
   let newState = { ...state };
@@ -49,12 +54,14 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       break;
     case 'TICK_SYSTEM':
       const tempDelta = Math.random() > 0.5 ? 0.05 : -0.05;
+      const healthFluctuation = Math.random() > 0.95 ? -0.1 : 0.02;
       newState = { 
         ...state, 
         registry: {
           ...state.registry,
           uptime: state.registry.uptime + 1,
-          coreTemp: Math.min(85, Math.max(30, state.registry.coreTemp + tempDelta))
+          coreTemp: Math.min(85, Math.max(30, state.registry.coreTemp + tempDelta)),
+          coreHealth: Math.min(100, Math.max(0, state.registry.coreHealth + healthFluctuation))
         }
       };
       break;
@@ -62,6 +69,17 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       newState = { ...state, currentMode: action.mode };
       break;
     case 'ADD_PROCESS':
+      if (Object.keys(state.processes).length >= MAX_PROCESSES) {
+         // Governance Trigger: Reject spawn if limit reached
+         const govEvent: VantaEvent = {
+           id: Math.random().toString(36).substr(2, 9),
+           timestamp: Date.now(),
+           type: 'core:governance_alert',
+           payload: { message: 'PROCESS_LIMIT_EXCEEDED' },
+           severity: 'warning'
+         };
+         return { ...state, events: [govEvent, ...state.events].slice(0, MAX_EVENT_LOGS) };
+      }
       newState = {
         ...state,
         processes: { ...state.processes, [action.process.pid]: action.process },
@@ -95,7 +113,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
         id: Math.random().toString(36).substr(2, 9),
         timestamp: Date.now(),
       };
-      newState = { ...state, events: [newEvent, ...state.events].slice(0, 100) };
+      newState = { ...state, events: [newEvent, ...state.events].slice(0, MAX_EVENT_LOGS) };
       break;
     case 'ADD_LOG':
       const proc = state.processes[action.pid];
@@ -280,6 +298,10 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
            spawn('service', 'API_CORE');
            spawn('execution', 'DB_DATA');
            setMode('build');
+        } else if (preset === 'SECURE') {
+           spawn('network', 'FIREWALL');
+           spawn('automation', 'IDS_SCAN');
+           setMode('network');
         } else if (preset) {
           dispatch({ type: 'SET_PRESET', preset });
         }

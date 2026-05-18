@@ -31,7 +31,8 @@ export type VantaEvent = {
     | 'system:mode_change'
     | 'system:snapshot_save'
     | 'system:snapshot_load'
-    | 'network:port_open';
+    | 'network:port_open'
+    | 'core:governance_alert';
   payload: any;
   severity: 'info' | 'warning' | 'error' | 'critical';
 };
@@ -56,6 +57,8 @@ export interface MachineRegistry {
   kernelVersion: string;
   uptime: number;
   coreTemp: number;
+  coreHealth: number; // 0-100
+  signalLock: boolean;
   activePreset: string | null;
   snapshots: MachineSnapshot[];
 }
