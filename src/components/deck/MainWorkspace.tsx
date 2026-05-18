@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react';
@@ -6,8 +7,14 @@ import { UnitManager } from './UnitManager';
 import { NetworkTopology } from './NetworkTopology';
 import { TelemetryMatrix } from './TelemetryMatrix';
 import { DiagnosticCore } from './DiagnosticCore';
-import { Database, Radio, LayoutTemplate, Shield } from 'lucide-react';
+import { Database, LayoutTemplate, Shield, Terminal as TerminalIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+/**
+ * MAIN WORKSPACE - CONVERGENCE PHASE
+ * Consolidated views around authentic operational loops.
+ * Spatial stability and hierarchy are maximized.
+ */
 
 export const MainWorkspace = () => {
   const { state } = useEngine();
@@ -25,9 +32,9 @@ export const MainWorkspace = () => {
                    </div>
                 </div>
                 <div className="flex-1 flex flex-col items-center justify-center bg-black/5">
-                   <LayoutTemplate className="w-10 h-10 text-white/[0.02] mb-6" />
+                   <LayoutTemplate className="w-10 h-10 text-white/[0.01] mb-6" />
                    <div className="text-center opacity-10">
-                     <p className="text-tactical tracking-[0.5em]">Awaiting Viewport Connection</p>
+                     <p className="text-tactical tracking-[0.5em]">Awaiting Link</p>
                    </div>
                 </div>
              </div>
@@ -43,37 +50,39 @@ export const MainWorkspace = () => {
                <TelemetryMatrix />
                <UnitManager />
             </div>
-            <div className="flex-1 flex flex-col gap-4 overflow-hidden">
-              <div className="flex-1 vanta-panel p-6 flex flex-col overflow-hidden">
-                 <div className="flex items-center justify-between mb-8 border-b border-white/[0.02] pb-4">
-                    <div className="flex items-center gap-2">
-                       <Database className="w-3 h-3 text-muted-foreground/20" />
-                       <span className="text-tactical">Registry Snapshots</span>
+            <div className="flex-1 vanta-panel flex flex-col overflow-hidden">
+               <div className="vanta-panel-header">
+                  <div className="flex items-center gap-2">
+                     <Database className="w-3 h-3 text-muted-foreground/20" />
+                     <span className="text-tactical">Registry Snapshot History</span>
+                  </div>
+                  <span className="text-[7px] font-code opacity-10 uppercase tracking-widest">
+                    Stored: {state.registry?.snapshots?.length || 0}
+                  </span>
+               </div>
+               <div className="flex-1 p-6 space-y-3 overflow-auto terminal-scroll relative">
+                  {(state.registry?.snapshots || []).map(s => (
+                     <div key={s.id} className="p-3 bg-white/[0.005] border border-white/[0.02] rounded-sm hover:border-primary/10 transition-all group">
+                        <div className="flex justify-between items-start mb-2">
+                           <span className="text-[10px] font-bold text-white/40">{s.name}</span>
+                           <span className="text-[7px] font-code opacity-10 uppercase">{s.id}</span>
+                        </div>
+                        <div className="flex gap-2">
+                           {(s.processes || []).slice(0, 4).map((p, i) => (
+                              <span key={i} className="text-[6px] border border-white/[0.02] px-1.5 py-0.5 rounded-sm text-muted-foreground/20 uppercase font-bold tracking-widest">
+                                {p.name}
+                              </span>
+                           ))}
+                        </div>
+                     </div>
+                  ))}
+                  {(!state.registry?.snapshots || state.registry.snapshots.length === 0) && (
+                    <div className="h-full flex flex-col items-center justify-center opacity-[0.02]">
+                       <Shield className="w-8 h-8 mb-4" />
+                       <span className="text-tactical tracking-[0.4em]">Ready for Snapshot</span>
                     </div>
-                    <span className="text-[7px] font-code opacity-10 uppercase tracking-widest">Available: {state.registry?.snapshots?.length || 0}</span>
-                 </div>
-                 <div className="space-y-3 flex-1 overflow-auto terminal-scroll pr-2">
-                    {(state.registry?.snapshots || []).map(s => (
-                       <div key={s.id} className="p-3 bg-white/[0.01] border border-white/[0.02] rounded-sm hover:border-primary/20 transition-all group">
-                          <div className="flex justify-between items-start mb-2">
-                             <span className="text-[10px] font-bold text-white/40">{s.name}</span>
-                             <span className="text-[7px] font-code opacity-10 uppercase">{s.id}</span>
-                          </div>
-                          <div className="flex gap-2">
-                             {(s.processes || []).slice(0, 3).map((p, i) => (
-                                <span key={i} className="text-[6px] border border-white/5 px-1.5 py-0.5 rounded-sm text-muted-foreground/40 uppercase font-bold tracking-widest">{p.name}</span>
-                             ))}
-                          </div>
-                       </div>
-                    ))}
-                    {(!state.registry?.snapshots || state.registry.snapshots.length === 0) && (
-                      <div className="h-full flex flex-col items-center justify-center opacity-[0.02]">
-                         <Shield className="w-8 h-8 mb-4" />
-                         <span className="text-tactical tracking-[0.4em]">Registry Synchronized</span>
-                      </div>
-                    )}
-                 </div>
-              </div>
+                  )}
+               </div>
             </div>
           </div>
         );
@@ -84,16 +93,16 @@ export const MainWorkspace = () => {
             <div className="w-[300px] vanta-panel flex flex-col overflow-hidden">
               <div className="vanta-panel-header">
                 <div className="flex items-center gap-2">
-                   <Radio className="w-3 h-3 text-muted-foreground/20" />
-                   <h2 className="text-tactical">Signal Traffic</h2>
+                   <Shield className="w-3 h-3 text-muted-foreground/20" />
+                   <h2 className="text-tactical">Signal Events</h2>
                 </div>
               </div>
-              <div className="flex-1 overflow-auto p-4 font-code text-[8px] text-muted-foreground/20 space-y-3 terminal-scroll">
-                {state.events.filter(e => e.source.includes('network') || e.source.includes('unit')).slice(0, 15).map((e, i) => (
+              <div className="flex-1 overflow-auto p-4 font-code text-[8px] text-muted-foreground/10 space-y-3 terminal-scroll">
+                {state.events.slice(0, 20).map((e, i) => (
                   <div key={i} className="flex justify-between border-b border-white/[0.01] pb-1.5">
-                    <span className="truncate opacity-50">{e.type.split(':').pop()?.toUpperCase()}</span>
+                    <span className="truncate opacity-40">{e.type.split(':').pop()?.toUpperCase()}</span>
                     <span className={cn(
-                      "opacity-30",
+                      "opacity-20",
                       e.severity === 'error' ? 'text-destructive' : 'text-primary'
                     )}>
                       {e.severity.toUpperCase()}
@@ -109,8 +118,8 @@ export const MainWorkspace = () => {
           <div className="h-full flex p-4 gap-4 overflow-hidden animate-in fade-in duration-500">
             <div className="flex-1 vanta-panel flex flex-col items-center justify-center bg-black/5 relative">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(26,128,255,0.01),transparent_80%)]" />
-              <Shield className="w-12 h-12 mb-6 text-white/[0.01]" />
-              <p className="text-tactical tracking-[0.6em]">Coprocessor Monitoring</p>
+              <Shield className="w-12 h-12 mb-6 text-white/[0.005]" />
+              <p className="text-tactical tracking-[0.6em]">Telemetry Inspector</p>
             </div>
             <DiagnosticCore />
           </div>
@@ -118,8 +127,8 @@ export const MainWorkspace = () => {
       case 'terminal':
         return (
           <div className="h-full flex flex-col items-center justify-center opacity-[0.01] animate-pulse">
-            <Shield className="w-20 h-20 mb-10 text-primary" />
-            <h2 className="text-tactical tracking-[1.5em] text-primary">Terminal Focus Active</h2>
+            <TerminalIcon className="w-20 h-20 mb-10 text-primary" />
+            <h2 className="text-tactical tracking-[1.5em] text-primary">Terminal Exclusive</h2>
           </div>
         );
       default:
@@ -129,8 +138,8 @@ export const MainWorkspace = () => {
 
   return (
     <main className="flex-1 bg-black/5 relative overflow-hidden flex flex-col">
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-[0.02]">
-        <div className="grid grid-cols-8 h-full border-x border-white/[0.03]" />
+      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-[0.01]">
+        <div className="grid grid-cols-12 h-full border-x border-white/[0.03]" />
       </div>
       <div className="flex-1 relative z-10">
         {renderContent()}

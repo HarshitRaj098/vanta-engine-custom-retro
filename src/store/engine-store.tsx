@@ -1,12 +1,13 @@
+
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 /**
- * VANTA ENGINE PROTOCOL - OBSERVATION PHASE
- * Stable machine orchestrator locked for operational observation.
- * Persistence and state recovery are prioritized over novelty.
+ * VANTA ENGINE PROTOCOL - CONVERGENCE PHASE
+ * Stable machine orchestrator compressed around real operational loops.
+ * Operational directness is prioritized over conceptual symmetry.
  */
 
 type Action =
@@ -30,7 +31,7 @@ const initialRegistry: MachineRegistry = {
   coreTemp: 38,
   coreHealth: 100,
   signalLock: true,
-  activePreset: 'QUIET_OPS',
+  activePreset: 'STABLE_OPS',
   snapshots: []
 };
 
@@ -43,7 +44,7 @@ const initialState: MachineState = {
   events: [],
 };
 
-const MAX_UNITS = 8;
+const MAX_UNITS = 12;
 const MAX_EVENT_LOGS = 100;
 
 function engineReducer(state: MachineState, action: Action): MachineState {
@@ -155,7 +156,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
         ...state,
         registry: {
           ...state.registry,
-          snapshots: [...(state.registry.snapshots || []), newSnapshot]
+          snapshots: [...(state.registry.snapshots || []), newSnapshot].slice(-10)
         }
       };
       break;
@@ -169,16 +170,20 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       return state;
   }
 
-  // PERSISTENCE PROTOCOL
+  // PERSISTENCE PROTOCOL - DEFENSIVE
   if (typeof window !== 'undefined' && action.type !== 'TICK_SYSTEM') {
-    localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
-      currentMode: newState.currentMode,
-      activeProcessId: newState.activeProcessId,
-      registry: {
-        ...newState.registry,
-        snapshots: newState.registry.snapshots || []
-      }
-    }));
+    try {
+      localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
+        currentMode: newState.currentMode,
+        activeProcessId: newState.activeProcessId,
+        registry: {
+          ...newState.registry,
+          snapshots: newState.registry.snapshots || []
+        }
+      }));
+    } catch (e) {
+      console.warn('VANTA_STORAGE_SYNC_FAILURE', e);
+    }
   }
 
   return newState;
@@ -199,7 +204,6 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
-  // CORE TICK
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
@@ -236,8 +240,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
-        memoryUsage: 15 + Math.random() * 10,
-        cpuUsage: 1 + Math.random() * 3
+        memoryUsage: 10 + Math.random() * 15,
+        cpuUsage: 1 + Math.random() * 2
       } });
       dispatch({ type: 'ADD_LOG', pid, log: `[READY] Unit online: ${name} (${pid})`, stream: 'stdout' });
     }, 400);
@@ -291,13 +295,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       restored = undefined;
     }
     dispatch({ type: 'BOOT_SYSTEM', restoredState: restored });
-    
-    dispatch({ type: 'ADD_EVENT', event: { 
-      source: 'core.init',
-      type: 'system:snapshot_load', 
-      payload: { message: restored ? 'MACHINE_REHOST_SUCCESS' : 'MACHINE_COLD_BOOT' },
-      severity: 'info'
-    }});
   }, []);
 
   const executeCommand = useCallback((cmd: string) => {
@@ -329,14 +326,12 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       case 'preset':
         const preset = args[0]?.toUpperCase();
         if (preset === 'WEB') {
-           spawn('surface', 'INTERFACE_01');
-           spawn('service', 'API_CORE');
-           spawn('execution', 'DATA_STORE');
+           spawn('surface', 'UI_NODE');
+           spawn('service', 'API_GATEWAY');
            setMode('build');
-        } else if (preset === 'SECURE') {
-           spawn('network', 'GATEWAY');
-           spawn('automation', 'SCANNER');
-           setMode('network');
+        } else if (preset === 'MONITOR') {
+           spawn('automation', 'METRIC_DAEMON');
+           setMode('system');
         }
         break;
       case 'clear':
