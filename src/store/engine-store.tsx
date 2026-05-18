@@ -6,7 +6,6 @@ import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, Mach
 /**
  * VANTA ENGINE PROTOCOL - STILLNESS PHASE
  * Stable machine orchestrator compressed around real operational loops.
- * Operational directness is prioritized over conceptual symmetry.
  */
 
 type Action =
@@ -169,7 +168,6 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       return state;
   }
 
-  // PERSISTENCE PROTOCOL - DEFENSIVE
   if (typeof window !== 'undefined' && action.type !== 'TICK_SYSTEM') {
     try {
       localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
@@ -224,7 +222,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       stdout: [],
       stderr: [],
       startTime: Date.now(),
-      port: isPi ? 2221 + (Object.keys(state.processes).length) : (type === 'service' || type === 'surface' ? 3000 + Math.floor(Math.random() * 100) : undefined),
+      port: isPi ? 2221 + (Object.keys(state.processes).filter(p => state.processes[p].type === 'pi-node').length) : (type === 'service' || type === 'surface' ? 3000 + Math.floor(Math.random() * 100) : undefined),
       memoryUsage: 0,
       cpuUsage: 0,
       crashCount: 0
@@ -316,7 +314,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const action = parts[0];
     const args = parts.slice(1);
     
-    // Command Mapping
     if (cmd.includes('create pi node') || cmd.includes('spawn pi')) {
        spawn('pi-node', `PI-NODE-0${Object.values(state.processes).filter(p => p.type === 'pi-node').length + 1}`);
        return;
@@ -342,21 +339,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       case 'snapshot':
         if (args[0] === 'save' && args[1]) {
           saveSnapshot(args[1].toUpperCase());
-        }
-        break;
-      case 'preset':
-        const preset = args[0]?.toUpperCase();
-        if (preset === 'WEB') {
-           spawn('surface', 'UI_NODE');
-           spawn('service', 'API_GATEWAY');
-           setMode('build');
-        } else if (preset === 'MONITOR') {
-           spawn('automation', 'METRIC_DAEMON');
-           setMode('system');
-        } else if (preset === 'PI' || preset === 'NODES') {
-           spawn('pi-node', 'PI-01');
-           spawn('pi-node', 'PI-02');
-           setMode('network');
         }
         break;
       case 'analyze':
