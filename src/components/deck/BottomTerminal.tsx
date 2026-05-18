@@ -4,15 +4,25 @@ import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
 import { TerminalMatrix } from './TerminalMatrix';
 import { CommandBar } from './CommandBar';
-import { Terminal as TerminalIcon, Maximize2, Minimize2, Activity, HardDrive, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Terminal as TerminalIcon, Maximize2, Minimize2, Activity, ShieldCheck, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const BottomTerminal = () => {
   const [expanded, setExpanded] = useState(false);
   const { state, setActive, setMode } = useEngine();
 
+  // Operational Shortcuts: Alt + [1-9] to switch units
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
+      if (e.altKey && /^[1-9]$/.test(e.key)) {
+        const index = parseInt(e.key) - 1;
+        const pids = Object.keys(state.processes);
+        if (pids[index]) {
+          e.preventDefault();
+          setActive(pids[index]);
+        }
+      }
+      
       if (e.key === 't' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setMode('terminal');
@@ -20,22 +30,22 @@ export const BottomTerminal = () => {
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [setMode]);
+  }, [state.processes, setActive, setMode]);
 
   return (
     <div className={cn(
       "border-t border-white/[0.08] bg-black transition-all duration-500 flex flex-col relative z-50 shrink-0",
-      expanded ? "h-[65%]" : "h-56"
+      expanded ? "h-[65%]" : "h-64"
     )}>
       <div className="flex items-center justify-between px-4 h-9 bg-black/80 border-b border-white/[0.05] shrink-0">
         <div className="flex items-center gap-6 h-full">
           <div className="flex items-center gap-2.5 pr-6 border-r border-white/[0.05] h-full">
             <TerminalIcon className="w-3.5 h-3.5 text-primary opacity-60" />
-            <span className="text-tactical text-primary/60">PTY_BUS_01</span>
+            <span className="text-tactical text-primary/60">PTY_SESSION_01</span>
           </div>
           
           <div className="flex items-center gap-1.5 h-full overflow-hidden">
-            {Object.values(state.processes).map(p => (
+            {Object.values(state.processes).map((p, idx) => (
               <button
                 key={p.pid}
                 onClick={() => setActive(p.pid)}
@@ -46,12 +56,13 @@ export const BottomTerminal = () => {
                     : "text-muted-foreground/30 hover:bg-white/[0.02] hover:text-white/40"
                 )}
               >
+                <span className="text-[8px] opacity-20 font-code mr-1">[{idx + 1}]</span>
                 <div className={cn(
                   "w-1 h-1 rounded-full",
                   p.status === 'error' ? "bg-destructive animate-pulse" : (state.activeProcessId === p.pid ? "bg-primary" : "bg-white/10")
                 )} />
                 <span className="truncate max-w-[80px]">{p.name}</span>
-                {p.status === 'error' && <AlertCircle className="w-2 h-2 text-destructive" />}
+                {p.status === 'error' && <AlertCircle className="w-2 h-2 text-destructive ml-1" />}
                 {state.activeProcessId === p.pid && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary animate-pulse" />
                 )}

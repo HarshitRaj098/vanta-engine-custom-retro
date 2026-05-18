@@ -58,7 +58,7 @@
   background-size: 100% 3px, 3px 100%;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.15;
+  opacity: 0.05; /* Reduced for 1-hour session comfort */
 }
 
 .scanline {
@@ -70,6 +70,7 @@
   top: 0;
   animation: scanline 8s linear infinite;
   pointer-events: none;
+  opacity: 0.05; /* Reduced for 1-hour session comfort */
 }
 
 @keyframes scanline {
@@ -88,16 +89,6 @@
 
 .hud-accent-top {
   @apply absolute top-0 left-1/2 -translate-x-1/2 w-32 h-px bg-primary/20;
-}
-
-.hud-accent-top::before {
-  content: '';
-  @apply absolute top-0 left-0 w-2 h-1 border-l border-t border-primary/40;
-}
-
-.hud-accent-top::after {
-  content: '';
-  @apply absolute top-0 right-0 w-2 h-1 border-r border-t border-primary/40;
 }
 
 .vanta-panel {

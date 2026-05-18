@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useEffect, useRef } from 'react';
@@ -58,11 +57,16 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
       </div>
 
       <ScrollArea className="flex-1 p-4" viewportRef={viewportRef}>
-        <div className="font-code text-[10px] leading-relaxed selection:bg-primary/20 selection:text-white">
+        <div className="font-code text-[10px] leading-6 selection:bg-primary/20 selection:text-white">
           {activeProc.stdout.map((line, i) => (
-            <div key={`out-${i}`} className="flex gap-4">
+            <div key={`out-${i}`} className="flex gap-4 group/line">
               <span className="text-[8px] text-muted-foreground/10 select-none w-8 text-right font-code tracking-tighter">{(i + 1).toString().padStart(4, '0')}</span>
-              <span className="text-white/60 whitespace-pre-wrap">{line}</span>
+              <span className={cn(
+                "whitespace-pre-wrap transition-colors",
+                line.startsWith('[SYSTEM]') ? "text-primary/60" : "text-white/60 group-hover/line:text-white/90"
+              )}>
+                {line}
+              </span>
             </div>
           ))}
           {activeProc.stderr.map((line, i) => (
@@ -75,7 +79,7 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
             </div>
           ))}
           {activeProc.status === 'running' && (
-            <div className="flex gap-4 mt-1">
+            <div className="flex gap-4 mt-2">
               <span className="text-[8px] text-primary/10 select-none w-8 text-right font-code">{'>'}</span>
               <span className="w-1.5 h-3 bg-primary/20 animate-pulse" />
             </div>
