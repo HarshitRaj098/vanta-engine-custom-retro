@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
@@ -51,11 +52,12 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       newState = { 
         ...state, 
         isBooted: true,
-        ...restored,
+        currentMode: restored.currentMode || 'system',
+        activeProcessId: restored.activeProcessId || null,
         registry: {
           ...initialRegistry,
           ...restoredRegistry,
-          snapshots: restoredRegistry.snapshots || []
+          snapshots: Array.isArray(restoredRegistry.snapshots) ? restoredRegistry.snapshots : []
         }
       };
       break;
@@ -164,7 +166,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       return state;
   }
 
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && action.type !== 'TICK_SYSTEM') {
     localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
       currentMode: newState.currentMode,
       activeProcessId: newState.activeProcessId,
@@ -275,7 +277,12 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
   const boot = useCallback(() => {
     const saved = localStorage.getItem('VANTA_MACHINE_STATE');
-    const restored = saved ? JSON.parse(saved) : undefined;
+    let restored;
+    try {
+      restored = saved ? JSON.parse(saved) : undefined;
+    } catch (e) {
+      restored = undefined;
+    }
     dispatch({ type: 'BOOT_SYSTEM', restoredState: restored });
     
     dispatch({ type: 'ADD_EVENT', event: { 

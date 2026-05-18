@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
@@ -24,7 +25,7 @@ export const BottomTerminal = () => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.altKey && /^[1-9]$/.test(e.key)) {
         const index = parseInt(e.key) - 1;
-        const pids = Object.keys(state.processes);
+        const pids = Object.keys(state.processes || {});
         if (pids[index]) {
           e.preventDefault();
           setActive(pids[index]);
@@ -40,6 +41,8 @@ export const BottomTerminal = () => {
     return () => window.removeEventListener('keydown', handleKey);
   }, [state.processes, setActive, setMode]);
 
+  const activeProcesses = Object.values(state.processes || {});
+
   return (
     <div className={cn(
       "border-t border-white/[0.08] bg-black transition-all duration-500 flex flex-col relative z-50 shrink-0",
@@ -53,7 +56,7 @@ export const BottomTerminal = () => {
           </div>
           
           <div className="flex items-center gap-0.5 h-full overflow-hidden">
-            {Object.values(state.processes).map((p, idx) => {
+            {activeProcesses.map((p, idx) => {
               const Icon = UNIT_ICONS[p.type];
               const isActive = state.activeProcessId === p.pid;
               
@@ -73,12 +76,12 @@ export const BottomTerminal = () => {
                   <span className="truncate max-w-[80px]">{p.name}</span>
                   {p.status === 'error' && <AlertCircle className="w-2.5 h-2.5 text-destructive animate-pulse" />}
                   {isActive && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary animate-pulse" />
+                    <div className="absolute bottom-0 left-0 right-0 h-px bg-primary animate-pulse" />
                   )}
                 </button>
               );
             })}
-            {Object.keys(state.processes).length === 0 && (
+            {activeProcesses.length === 0 && (
               <span className="text-tactical opacity-20 flex items-center gap-2 px-4">
                 <Activity className="w-3 h-3" />
                 Awaiting Unit Mount
@@ -102,7 +105,7 @@ export const BottomTerminal = () => {
       </div>
 
       <div className="flex-1 overflow-hidden bg-[#020202] relative">
-        <div className="absolute top-0 left-0 w-full h-px bg-primary/10 z-10" />
+        <div className="absolute top-0 left-0 w-full h-[0.5px] bg-primary/10 z-10" />
         <TerminalMatrix className="h-full border-none rounded-none" />
       </div>
 
