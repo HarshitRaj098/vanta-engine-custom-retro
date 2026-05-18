@@ -7,6 +7,11 @@ import { Server, Activity, Share2, Database, Layout, XCircle, Power, Zap } from 
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+/**
+ * UNIT MANAGER
+ * Standardized module for deploying and monitoring operational machine units.
+ */
+
 const UNIT_CONFIG: Record<UnitType, { icon: any; color: string; label: string; desc: string }> = {
   service: { icon: Server, color: 'text-primary/40', label: 'Service', desc: 'Logic' },
   automation: { icon: Activity, color: 'text-primary/40', label: 'Automation', desc: 'Worker' },
@@ -49,12 +54,14 @@ export const UnitManager = () => {
       <div className="flex-1 bg-black/40 border border-white/[0.03] rounded-sm flex flex-col overflow-hidden">
         <div className="p-3 border-b border-white/[0.02] bg-black/20 flex items-center justify-between shrink-0">
           <h2 className="text-tactical">Active Units</h2>
-          <span className="text-[7px] font-code text-primary/30 uppercase tracking-widest">{Object.keys(state.processes).length} Locked</span>
+          <span className="text-[7px] font-code text-primary/30 uppercase tracking-widest">
+            {Object.keys(state.processes || {}).length} Locked
+          </span>
         </div>
 
         <ScrollArea className="flex-1">
           <div className="p-2 space-y-1">
-            {Object.values(state.processes).map((proc) => {
+            {Object.values(state.processes || {}).map((proc) => {
               const Config = UNIT_CONFIG[proc.type];
               const isActive = state.activeProcessId === proc.pid;
 
@@ -98,7 +105,7 @@ export const UnitManager = () => {
                 </div>
               );
             })}
-            {Object.keys(state.processes).length === 0 && (
+            {Object.keys(state.processes || {}).length === 0 && (
               <div className="p-10 text-center opacity-[0.03]">
                 <Power className="w-10 h-10 mx-auto mb-4" />
                 <p className="text-tactical tracking-[0.5em]">Awaiting Boot</p>

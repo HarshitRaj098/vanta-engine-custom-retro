@@ -4,9 +4,14 @@ import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
 import { TerminalMatrix } from './TerminalMatrix';
 import { CommandBar } from './CommandBar';
-import { Terminal as TerminalIcon, Maximize2, Minimize2, ShieldCheck, AlertCircle, Server, Activity as ActivityIcon, Share2, Database, Layout } from 'lucide-react';
+import { Terminal as TerminalIcon, Maximize2, Minimize2, AlertCircle, Server, Activity as ActivityIcon, Share2, Database, Layout } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { UnitType } from '@/lib/engine/types';
+
+/**
+ * BOTTOM TERMINAL
+ * The primary operational center of the machine.
+ */
 
 const UNIT_ICONS: Record<UnitType, any> = {
   service: Server,
@@ -20,9 +25,9 @@ export const BottomTerminal = () => {
   const [expanded, setExpanded] = useState(false);
   const { state, setActive, setMode } = useEngine();
 
+  // LOCK: Alt+[1-9] selection logic
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      // ALT + [1-9] selection logic
       if (e.altKey && /^[1-9]$/.test(e.key)) {
         const index = parseInt(e.key) - 1;
         const pids = Object.keys(state.processes || {});
@@ -32,7 +37,6 @@ export const BottomTerminal = () => {
         }
       }
       
-      // Meta + T shortcut for terminal focus
       if (e.key === 't' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setMode('terminal');
@@ -53,7 +57,7 @@ export const BottomTerminal = () => {
         <div className="flex items-center gap-6 h-full">
           <div className="flex items-center gap-2.5 pr-6 border-r border-white/[0.03] h-full">
             <TerminalIcon className="w-3 h-3 text-primary opacity-20" />
-            <span className="text-tactical opacity-40">PTY.01</span>
+            <span className="text-tactical opacity-40">SESSION.01</span>
           </div>
           
           <div className="flex items-center h-full overflow-hidden">
@@ -85,9 +89,8 @@ export const BottomTerminal = () => {
         </div>
         
         <div className="flex items-center gap-4">
-           <div className="flex items-center gap-2 opacity-5">
-              <ShieldCheck className="w-2.5 h-2.5 text-primary" />
-              <span className="text-[7px] font-bold uppercase tracking-widest text-primary">SECURE</span>
+           <div className="flex items-center gap-2 opacity-10">
+              <span className="text-[7px] font-bold uppercase tracking-widest text-primary">SECURE_SYNC</span>
            </div>
           <button 
             onClick={() => setExpanded(!expanded)}

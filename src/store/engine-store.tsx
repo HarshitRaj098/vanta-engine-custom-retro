@@ -3,6 +3,11 @@
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
+/**
+ * VANTA ENGINE PROTOCOL
+ * Core machine orchestrator managing state persistence, event-first logic, and unit governance.
+ */
+
 type Action =
   | { type: 'BOOT_SYSTEM'; restoredState?: Partial<MachineState> }
   | { type: 'TICK_SYSTEM' }
@@ -37,7 +42,7 @@ const initialState: MachineState = {
   events: [],
 };
 
-const MAX_PROCESSES = 8;
+const MAX_UNITS = 8;
 const MAX_EVENT_LOGS = 100;
 
 function engineReducer(state: MachineState, action: Action): MachineState {
@@ -75,7 +80,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       newState = { ...state, currentMode: action.mode };
       break;
     case 'ADD_PROCESS':
-      if (Object.keys(state.processes).length >= MAX_PROCESSES) {
+      if (Object.keys(state.processes).length >= MAX_UNITS) {
          const govEvent: VantaEvent = {
            id: Math.random().toString(36).substr(2, 9),
            source: 'core.governance',
@@ -163,6 +168,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       return state;
   }
 
+  // PERSISTENCE PROTOCOL
   if (typeof window !== 'undefined' && action.type !== 'TICK_SYSTEM') {
     localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
       currentMode: newState.currentMode,
@@ -189,6 +195,7 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
+  // CORE TICK
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
@@ -222,6 +229,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info'
     }});
 
+    // MECHANICAL DELAY FOR BOOT FEEL
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',

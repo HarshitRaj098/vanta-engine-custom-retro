@@ -2,8 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Clock, Cpu, Database, Shield } from 'lucide-react';
+import { Clock, Cpu, Shield, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+/**
+ * TOP STATUS BAR
+ * Fixed geography for glancable machine signals and core telemetry.
+ */
 
 export const TopBar = () => {
   const { state } = useEngine();
@@ -12,7 +17,7 @@ export const TopBar = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setLoad(prev => Math.max(5, Math.min(95, prev + (Math.random() - 0.5) * 1.5)));
-    }, 3000);
+    }, 4000);
     return () => clearInterval(interval);
   }, []);
 
@@ -53,7 +58,12 @@ export const TopBar = () => {
                "w-2.5 h-2.5 opacity-20 transition-colors",
                state.registry?.signalLock ? "text-primary" : "text-destructive"
              )} />
-             <span className="text-[7px] font-bold tracking-[0.3em] text-white/5">LOCKED</span>
+             <span className="text-[7px] font-bold tracking-[0.3em] text-white/5">SIGNAL_LOCK</span>
+          </div>
+
+          <div className="flex items-center gap-2 px-2 py-0.5 bg-primary/[0.03] border border-primary/10 rounded-sm">
+             <Zap className="w-2.5 h-2.5 text-primary/40" />
+             <span className="text-[7px] font-bold tracking-widest text-primary/60">READY</span>
           </div>
         </div>
       </div>
