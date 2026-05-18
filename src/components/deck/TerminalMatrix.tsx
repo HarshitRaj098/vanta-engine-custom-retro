@@ -63,7 +63,7 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
               <span className="text-[8px] text-muted-foreground/10 select-none w-8 text-right font-code tracking-tighter">{(i + 1).toString().padStart(4, '0')}</span>
               <span className={cn(
                 "whitespace-pre-wrap transition-colors",
-                line.startsWith('[SYSTEM]') ? "text-primary/40" : "text-white/40 group-hover/line:text-white/90"
+                line.startsWith('[READY]') || line.startsWith('[SYSTEM]') ? "text-primary/40" : "text-white/40 group-hover/line:text-white/90"
               )}>
                 {line}
               </span>

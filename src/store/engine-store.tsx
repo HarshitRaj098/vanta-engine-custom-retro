@@ -1,13 +1,12 @@
-
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
 import { VantaProcess, UnitType, VantaEvent, OperationalMode, MachineState, MachineRegistry, MachineSnapshot } from '@/lib/engine/types';
 
 /**
- * VANTA ENGINE PROTOCOL - STABLE RELEASE
- * Core machine orchestrator managing state persistence, event-first logic, and unit governance.
- * Locked for operational stability.
+ * VANTA ENGINE PROTOCOL - OBSERVATION PHASE
+ * Stable machine orchestrator locked for operational observation.
+ * Persistence and state recovery are prioritized over novelty.
  */
 
 type Action =
@@ -170,7 +169,7 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       return state;
   }
 
-  // STABLE PERSISTENCE
+  // PERSISTENCE PROTOCOL
   if (typeof window !== 'undefined' && action.type !== 'TICK_SYSTEM') {
     localStorage.setItem('VANTA_MACHINE_STATE', JSON.stringify({
       currentMode: newState.currentMode,
@@ -200,7 +199,7 @@ const EngineContext = createContext<{
 export const EngineProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(engineReducer, initialState);
 
-  // CORE OPERATIONAL TICK
+  // CORE TICK
   useEffect(() => {
     if (state.isBooted) {
       const interval = setInterval(() => {
@@ -240,7 +239,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         memoryUsage: 15 + Math.random() * 10,
         cpuUsage: 1 + Math.random() * 3
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit established: ${name} (ID:${pid})`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[READY] Unit online: ${name} (${pid})`, stream: 'stdout' });
     }, 400);
   }, []);
 
@@ -296,7 +295,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: 'ADD_EVENT', event: { 
       source: 'core.init',
       type: 'system:snapshot_load', 
-      payload: { message: restored ? 'MACHINE_READY_REHOS' : 'MACHINE_READY_COLD' },
+      payload: { message: restored ? 'MACHINE_REHOST_SUCCESS' : 'MACHINE_COLD_BOOT' },
       severity: 'info'
     }});
   }, []);
@@ -349,7 +348,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         dispatch({ type: 'ADD_EVENT', event: { 
           source: 'core.router',
           type: 'unit:error', 
-          payload: { message: `PROTOCOL_ERROR: UNKNOWN_COMMAND [${action}]` },
+          payload: { message: `PROTOCOL_ERROR: INVALID_CMD [${action}]` },
           severity: 'error'
         }});
     }

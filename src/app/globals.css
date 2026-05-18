@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -48,8 +47,8 @@
 }
 
 /* 
- * OPERATIONAL SILENCE - STABLE RELEASE
- * High-density textures with minimal cognitive load.
+ * OPERATIONAL SILENCE - OBSERVATION PHASE
+ * Textures are muted (0.01 opacity) to prevent cognitive fatigue.
  */
 .crt-overlay {
   position: fixed;

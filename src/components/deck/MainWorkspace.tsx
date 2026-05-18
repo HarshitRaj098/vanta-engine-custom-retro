@@ -6,7 +6,7 @@ import { UnitManager } from './UnitManager';
 import { NetworkTopology } from './NetworkTopology';
 import { TelemetryMatrix } from './TelemetryMatrix';
 import { DiagnosticCore } from './DiagnosticCore';
-import { Monitor, Shield, Database, Radio, LayoutTemplate } from 'lucide-react';
+import { Database, Radio, LayoutTemplate, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const MainWorkspace = () => {
