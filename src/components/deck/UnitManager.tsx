@@ -1,10 +1,9 @@
-
 "use client"
 
 import React from 'react';
 import { useEngine } from '@/store/engine-store';
 import { UnitType } from '@/lib/engine/types';
-import { Server, Activity, Share2, Database, Layout, XCircle, Power, Zap } from 'lucide-react';
+import { Server, Activity, Share2, Database, Layout, XCircle, Power, Zap, Cpu } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -20,13 +19,14 @@ const UNIT_CONFIG: Record<UnitType, { icon: any; label: string }> = {
   network: { icon: Share2, label: 'Network' },
   execution: { icon: Database, label: 'Storage' },
   surface: { icon: Layout, label: 'Surface' },
+  'pi-node': { icon: Cpu, label: 'Pi Node' },
 };
 
 export const UnitManager = () => {
   const { state, spawn, kill, setActive } = useEngine();
 
   const handleSpawn = (type: UnitType) => {
-    const names = ['ALPHA', 'SIGMA', 'OMEGA', 'KAPPA', 'DELTA', 'ZETA'];
+    const names = ['ALPHA', 'SIGMA', 'OMEGA', 'KAPPA', 'DELTA', 'ZETA', 'PI_NODE'];
     spawn(type, `${names[Math.floor(Math.random() * names.length)]}_NODE`);
   };
 
@@ -43,9 +43,12 @@ export const UnitManager = () => {
               <button
                 key={type}
                 onClick={() => handleSpawn(type)}
-                className="flex items-center gap-3 px-3 py-2 bg-white/[0.005] border border-white/[0.02] rounded-sm hover:bg-primary/[0.02] hover:border-primary/10 transition-all group"
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 bg-white/[0.005] border rounded-sm hover:bg-primary/[0.02] hover:border-primary/10 transition-all group",
+                  type === 'pi-node' ? "border-primary/10 bg-primary/[0.002]" : "border-white/[0.02]"
+                )}
               >
-                <Config.icon className="w-3 h-3 text-muted-foreground/10 group-hover:text-primary/40 transition-colors" />
+                <Config.icon className={cn("w-3 h-3 transition-colors", type === 'pi-node' ? "text-primary/30" : "text-muted-foreground/10 group-hover:text-primary/40")} />
                 <span className="text-[7px] uppercase font-bold tracking-[0.1em] text-muted-foreground/30 group-hover:text-white/40">{Config.label}</span>
               </button>
             );
@@ -85,6 +88,7 @@ export const UnitManager = () => {
                         <h4 className="text-[9px] font-bold tracking-[0.1em] uppercase leading-none mb-1.5 text-white/30">{proc.name}</h4>
                         <div className="flex items-center gap-2">
                           <span className="text-[7px] font-code text-muted-foreground/10">ID:{proc.pid}</span>
+                          {proc.port && <span className="text-[7px] font-code text-primary/30">:{proc.port}</span>}
                           <span className={cn(
                             "text-[7px] font-bold uppercase tracking-widest",
                             proc.status === 'running' ? "text-primary/20" : "text-destructive/20"

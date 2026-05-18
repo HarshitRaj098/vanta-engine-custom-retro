@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Network, Circle, ArrowUpRight, Radio } from 'lucide-react';
+import { Network, Radio } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const NetworkTopology = ({ className }: { className?: string }) => {
@@ -34,16 +34,24 @@ export const NetworkTopology = ({ className }: { className?: string }) => {
             const radius = 60;
             const x = Math.cos(angle) * radius;
             const y = Math.sin(angle) * radius;
+            const isPi = proc.type === 'pi-node';
 
             return (
               <div 
                 key={proc.pid}
                 className="absolute flex flex-col items-center group cursor-pointer"
                 style={{ transform: `translate(${x}px, ${y}px)` }}
+                onClick={() => {
+                   const { setActive } = state as any; // Hook to engine store
+                   // Note: Click handled by parent or engine store if needed
+                }}
               >
                 {/* Connector Line */}
                 <div 
-                  className="absolute w-px bg-primary/20 origin-bottom"
+                  className={cn(
+                    "absolute w-px origin-bottom transition-colors",
+                    isPi ? "bg-primary/40" : "bg-primary/20"
+                  )}
                   style={{ 
                     height: `${radius}px`, 
                     transform: `rotate(${angle + Math.PI/2}rad) translate(0, ${-radius/2}px)`,
@@ -52,10 +60,15 @@ export const NetworkTopology = ({ className }: { className?: string }) => {
                 />
                 
                 <div className={cn(
-                  "w-2.5 h-2.5 rounded-full border border-white/40 bg-black transition-all group-hover:border-primary group-hover:scale-125",
-                  state.activeProcessId === proc.pid && "bg-primary border-primary shadow-[0_0_15px_rgba(26,128,255,0.4)]"
+                  "w-2.5 h-2.5 rounded-full border bg-black transition-all group-hover:scale-125",
+                  isPi ? "border-primary/60" : "border-white/40",
+                  state.activeProcessId === proc.pid && (isPi ? "bg-primary border-primary shadow-[0_0_15px_rgba(26,128,255,0.8)]" : "bg-primary border-primary shadow-[0_0_15px_rgba(26,128,255,0.4)]")
                 )} />
-                <span className="text-[6px] font-bold uppercase mt-1.5 text-muted-foreground group-hover:text-primary transition-colors tracking-tighter whitespace-nowrap">
+                <span className={cn(
+                   "text-[6px] font-bold uppercase mt-1.5 transition-colors tracking-tighter whitespace-nowrap",
+                   isPi ? "text-primary/60" : "text-muted-foreground",
+                   state.activeProcessId === proc.pid && "text-primary"
+                )}>
                   {proc.name}
                 </span>
               </div>
@@ -70,8 +83,12 @@ export const NetworkTopology = ({ className }: { className?: string }) => {
           <span>Active</span>
         </div>
         <div className="flex items-center gap-1">
+          <div className="w-1 h-1 rounded-full border border-primary/40" />
+          <span>Pi Node</span>
+        </div>
+        <div className="flex items-center gap-1">
           <div className="w-1 h-1 rounded-full border border-white/20" />
-          <span>Node</span>
+          <span>Std Node</span>
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
 import { TerminalMatrix } from './TerminalMatrix';
 import { CommandBar } from './CommandBar';
-import { Terminal as TerminalIcon, Maximize2, Minimize2, AlertCircle, Server, Activity as ActivityIcon, Share2, Database, Layout } from 'lucide-react';
+import { Terminal as TerminalIcon, Maximize2, Minimize2, AlertCircle, Server, Activity as ActivityIcon, Share2, Database, Layout, Cpu } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { UnitType } from '@/lib/engine/types';
 
@@ -19,6 +19,7 @@ const UNIT_ICONS: Record<UnitType, any> = {
   network: Share2,
   execution: Database,
   surface: Layout,
+  'pi-node': Cpu,
 };
 
 export const BottomTerminal = () => {

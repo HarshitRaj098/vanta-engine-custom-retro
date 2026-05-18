@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
@@ -215,6 +214,8 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
 
   const spawn = useCallback((type: UnitType, name: string) => {
     const pid = Math.random().toString(36).substr(2, 4).toUpperCase();
+    const isPi = type === 'pi-node';
+    
     const newProc: VantaProcess = {
       pid,
       name,
@@ -223,7 +224,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       stdout: [],
       stderr: [],
       startTime: Date.now(),
-      port: type === 'service' || type === 'surface' ? 3000 + Math.floor(Math.random() * 100) : undefined,
+      port: isPi ? 2221 + (Object.keys(state.processes).length) : (type === 'service' || type === 'surface' ? 3000 + Math.floor(Math.random() * 100) : undefined),
       memoryUsage: 0,
       cpuUsage: 0,
       crashCount: 0
@@ -237,15 +238,28 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       severity: 'info'
     }});
 
+    if (isPi) {
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] INITIATING VIRTUAL PI-NODE BOOT...`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[KERNEL] Broadcom BCM2837 core recognized.`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Mounting /root (ext4) on /dev/vda1...`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[NETWORK] Enabling wlan0 interface...`, stream: 'stdout' });
+    }
+
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { 
         status: 'running',
-        memoryUsage: 10 + Math.random() * 15,
-        cpuUsage: 1 + Math.random() * 2
+        memoryUsage: isPi ? 128 : 10 + Math.random() * 15,
+        cpuUsage: isPi ? 8 : 1 + Math.random() * 2
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[READY] Unit online: ${name} (${pid})`, stream: 'stdout' });
-    }, 400);
-  }, []);
+      
+      if (isPi) {
+        dispatch({ type: 'ADD_LOG', pid, log: `[READY] SSH Server active on port ${newProc.port}.`, stream: 'stdout' });
+        dispatch({ type: 'ADD_LOG', pid, log: `[READY] Pi Node operational. Terminal attached.`, stream: 'stdout' });
+      } else {
+        dispatch({ type: 'ADD_LOG', pid, log: `[READY] Unit online: ${name} (${pid})`, stream: 'stdout' });
+      }
+    }, isPi ? 1500 : 400);
+  }, [state.processes]);
 
   const kill = useCallback((pid: string) => {
     const proc = state.processes[pid];
@@ -302,11 +316,18 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     const action = parts[0];
     const args = parts.slice(1);
     
+    // Command Mapping
+    if (cmd.includes('create pi node') || cmd.includes('spawn pi')) {
+       spawn('pi-node', `PI-NODE-0${Object.values(state.processes).filter(p => p.type === 'pi-node').length + 1}`);
+       return;
+    }
+
     switch(action) {
       case 'spawn':
         const type = args[0] as UnitType;
-        if (['service', 'automation', 'network', 'execution', 'surface'].includes(type)) {
-          spawn(type, (args[1] || `${type.toUpperCase()}_UNIT`).toUpperCase());
+        const name = (args[1] || `${type.toUpperCase()}_UNIT`).toUpperCase();
+        if (['service', 'automation', 'network', 'execution', 'surface', 'pi-node'].includes(type)) {
+          spawn(type, name);
         }
         break;
       case 'mode':
@@ -332,6 +353,10 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         } else if (preset === 'MONITOR') {
            spawn('automation', 'METRIC_DAEMON');
            setMode('system');
+        } else if (preset === 'PI' || preset === 'NODES') {
+           spawn('pi-node', 'PI-01');
+           spawn('pi-node', 'PI-02');
+           setMode('network');
         }
         break;
       case 'clear':
@@ -347,7 +372,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
           severity: 'error'
         }});
     }
-  }, [spawn, kill, setMode, saveSnapshot, state.activeProcessId]);
+  }, [spawn, kill, setMode, saveSnapshot, state.activeProcessId, state.processes]);
 
   return (
     <EngineContext.Provider value={{ state, spawn, kill, setActive, setMode, boot, executeCommand, saveSnapshot, dispatch }}>

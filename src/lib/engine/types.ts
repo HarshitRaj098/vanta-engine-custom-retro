@@ -1,4 +1,4 @@
-export type UnitType = 'service' | 'automation' | 'network' | 'execution' | 'surface';
+export type UnitType = 'service' | 'automation' | 'network' | 'execution' | 'surface' | 'pi-node';
 
 export type OperationalMode = 'build' | 'system' | 'network' | 'terminal' | 'diagnostics';
 
