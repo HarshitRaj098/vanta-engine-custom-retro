@@ -1,8 +1,8 @@
+
 "use client"
 
 import React from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Button } from '@/components/ui/button';
 import { SubsystemType } from '@/lib/engine/types';
 import { Server, Activity, Share2, Database, Layout, XCircle, Power, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,7 @@ const SUBSYSTEM_CONFIG: Record<SubsystemType, { icon: any; color: string; label:
   automation: { icon: Activity, color: 'text-blue-400', label: 'Automation', desc: 'Workers' },
   network: { icon: Share2, color: 'text-cyan-400', label: 'Network', desc: 'Routing' },
   execution: { icon: Database, color: 'text-orange-500', label: 'Storage', desc: 'Data' },
-  surface: { icon: Layout, color: 'text-sky-400', label: 'Surface', desc: 'UI' },
+  surface: { icon: Layout, color: 'text-sky-400', label: 'Interface', desc: 'UI' },
 };
 
 export const SubsystemManager = () => {
@@ -29,7 +29,7 @@ export const SubsystemManager = () => {
       {/* Subsystem Deployment Grid */}
       <div className="p-4 bg-black/40 border border-white/5 rounded-lg shrink-0">
         <h2 className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-4 flex items-center gap-2">
-          <Zap className="w-3 h-3 text-primary" /> Deploy Subsystem
+          <Zap className="w-3 h-3 text-primary" /> Deploy Unit
         </h2>
         <div className="grid grid-cols-2 gap-2">
           {(Object.keys(SUBSYSTEM_CONFIG) as SubsystemType[]).map(type => {
@@ -52,7 +52,7 @@ export const SubsystemManager = () => {
       <div className="flex-1 bg-black/40 border border-white/5 rounded-lg flex flex-col overflow-hidden">
         <div className="p-3 border-b border-white/5 bg-black/20 flex items-center justify-between shrink-0">
           <h2 className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Active Units</h2>
-          <span className="text-[8px] font-code text-primary/60">{Object.keys(state.processes).length} STREAMING</span>
+          <span className="text-[8px] font-code text-primary/60">{Object.keys(state.processes).length} ACTIVE</span>
         </div>
 
         <ScrollArea className="flex-1">
@@ -82,7 +82,9 @@ export const SubsystemManager = () => {
                           <span className={cn(
                             "text-[7px] font-bold uppercase",
                             proc.status === 'running' ? "text-green-500/60" : "text-yellow-500/60"
-                          )}>{proc.status}</span>
+                          )}>
+                            {proc.status === 'running' ? 'READY' : proc.status}
+                          </span>
                         </div>
                       </div>
                     </div>

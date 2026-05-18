@@ -1,9 +1,10 @@
+
 "use client"
 
 import React, { useEffect, useRef } from 'react';
 import { useEngine } from '@/store/engine-store';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Terminal as TerminalIcon, ShieldAlert, Cpu, Share2, XCircle } from 'lucide-react';
+import { Terminal as TerminalIcon, ShieldAlert, Cpu, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const TerminalMatrix = ({ className }: { className?: string }) => {
@@ -22,8 +23,8 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
       <div className={cn("flex-1 bg-black flex flex-col items-center justify-center text-muted-foreground/20 m-0", className)}>
         <TerminalIcon className="w-10 h-10 mb-4 opacity-5" />
         <p className="tracking-[0.5em] text-[8px] uppercase font-bold opacity-30 text-center leading-relaxed">
-          Awaiting Shell Session<br/>
-          <span className="text-[7px] opacity-40 font-code font-normal">Spawn runtime to initialize PTY bus</span>
+          Select Unit to Attach<br/>
+          <span className="text-[7px] opacity-40 font-code font-normal">Awaiting operational session</span>
         </p>
       </div>
     );
@@ -40,13 +41,15 @@ export const TerminalMatrix = ({ className }: { className?: string }) => {
           </div>
           <div className="h-2 w-px bg-white/5" />
           <div className="flex items-center gap-2">
-            <span className="text-[8px] uppercase font-bold text-muted-foreground/30">PID:{activeProc.pid}</span>
+            <span className="text-[8px] uppercase font-bold text-muted-foreground/30">ID:{activeProc.pid}</span>
           </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
             <div className={cn("w-1 h-1 rounded-full", activeProc.status === 'running' ? "bg-green-500/40 animate-pulse" : "bg-red-500/40")} />
-            <span className="text-[7px] uppercase font-bold text-muted-foreground/40">{activeProc.status}</span>
+            <span className="text-[7px] uppercase font-bold text-muted-foreground/40">
+              {activeProc.status === 'running' ? 'Active' : 'Offline'}
+            </span>
           </div>
           <button onClick={() => kill(activeProc.pid)} className="p-0.5 hover:text-destructive transition-colors opacity-20 hover:opacity-100">
             <XCircle className="w-3 h-3" />

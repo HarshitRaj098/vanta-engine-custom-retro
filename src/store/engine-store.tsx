@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { createContext, useContext, useReducer, useCallback, ReactNode, useEffect } from 'react';
@@ -72,11 +73,11 @@ function engineReducer(state: MachineState, action: Action): MachineState {
       if (Object.keys(state.processes).length >= MAX_PROCESSES) {
          const govEvent: VantaEvent = {
            id: Math.random().toString(36).substr(2, 9),
-           source: 'core:governance',
+           source: 'core.governance',
            workspace: state.registry.machineId,
            timestamp: Date.now(),
            type: 'core:governance_alert',
-           payload: { message: 'PROCESS_LIMIT_EXCEEDED' },
+           payload: { message: 'PROCESS_LIMIT_REACHED' },
            severity: 'warning'
          };
          return { ...state, events: [govEvent, ...state.events].slice(0, MAX_EVENT_LOGS) };
@@ -222,7 +223,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         memoryUsage: 15 + Math.random() * 40,
         cpuUsage: 1 + Math.random() * 5
       } });
-      dispatch({ type: 'ADD_LOG', pid, log: `[KERNEL] INSTANCE_READY: ${name} (PID:${pid})`, stream: 'stdout' });
+      dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Unit Online: ${name} (ID:${pid})`, stream: 'stdout' });
     }, 600);
   }, []);
 
@@ -307,13 +308,13 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
       case 'preset':
         const preset = args[0]?.toUpperCase();
         if (preset === 'WEB') {
-           spawn('surface', 'FRONTEND_01');
+           spawn('surface', 'INTERFACE_01');
            spawn('service', 'API_CORE');
-           spawn('execution', 'DB_DATA');
+           spawn('execution', 'DATA_STORE');
            setMode('build');
         } else if (preset === 'SECURE') {
-           spawn('network', 'FIREWALL');
-           spawn('automation', 'IDS_SCAN');
+           spawn('network', 'GATEWAY');
+           spawn('automation', 'SCANNER');
            setMode('network');
         } else if (preset) {
           dispatch({ type: 'SET_PRESET', preset });
@@ -328,7 +329,7 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
         dispatch({ type: 'ADD_EVENT', event: { 
           source: 'core.router',
           type: 'subsystem:error', 
-          payload: { message: `CORE_ROUTER_ERR: ${action}` },
+          payload: { message: `UNKNOWN_COMMAND: ${action}` },
           severity: 'error'
         }});
     }

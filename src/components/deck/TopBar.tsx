@@ -1,8 +1,9 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react';
 import { useEngine } from '@/store/engine-store';
-import { Cpu, Database, Clock, Shield, Zap, Circle, Activity } from 'lucide-react';
+import { Cpu, Database, Clock, Shield, Zap, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const TopBar = () => {
@@ -31,7 +32,7 @@ export const TopBar = () => {
           </div>
           <div className="flex flex-col">
             <h1 className="text-[10px] font-bold tracking-[0.5em] uppercase leading-none text-white/90">
-              {state.registry.machineId} <span className="text-primary/60 font-code font-normal">OPERATIONAL</span>
+              {state.registry.machineId} <span className="text-primary/60 font-code font-normal">SYSTEM READY</span>
             </h1>
           </div>
         </div>
@@ -43,12 +44,12 @@ export const TopBar = () => {
           </div>
           <div className="flex items-center gap-2.5 opacity-60 hover:opacity-100 transition-opacity">
             <Database className="w-3 h-3 text-accent/60" />
-            <span className="text-muted-foreground/40">MEM: <span className="text-white/80 font-code tracking-tight">{256 + processCount * 12}MB</span></span>
+            <span className="text-muted-foreground/40">MEMORY: <span className="text-white/80 font-code tracking-tight">{256 + processCount * 12}MB</span></span>
           </div>
           <div className="flex items-center gap-2.5 opacity-60 hover:opacity-100 transition-opacity">
             <Zap className={cn("w-3 h-3 transition-colors", state.registry.coreTemp > 65 ? "text-destructive" : "text-primary/60")} />
             <span className={cn(state.registry.coreTemp > 65 ? "text-destructive" : "text-muted-foreground/40")}>
-              TMP: <span className="text-white/80 font-code tracking-tight">{(state.registry.coreTemp || 38).toFixed(1)}°C</span>
+              HEAT: <span className="text-white/80 font-code tracking-tight">{(state.registry.coreTemp || 38).toFixed(1)}°C</span>
             </span>
           </div>
         </div>
@@ -63,7 +64,7 @@ export const TopBar = () => {
           
           <div className="flex items-center gap-2 px-2.5 py-0.5 bg-primary/5 border border-primary/20 rounded-sm">
             <Shield className="w-3 h-3 text-primary/60" />
-            <span className="text-primary text-[8px] tracking-[0.2em]">CORE_SAFE</span>
+            <span className="text-primary text-[8px] tracking-[0.2em]">OPERATIONAL</span>
           </div>
 
           <div className="flex items-center gap-2 group cursor-default">
@@ -71,7 +72,7 @@ export const TopBar = () => {
                "w-2 h-2 animate-pulse",
                state.registry.signalLock ? "fill-green-500/40 text-green-500/20" : "fill-destructive/40 text-destructive/20"
              )} />
-             <span className="text-muted-foreground/20 group-hover:text-muted-foreground/40 transition-colors">V_SIGNAL: {state.registry.signalLock ? 'LOCK' : 'LOST'}</span>
+             <span className="text-muted-foreground/20 group-hover:text-muted-foreground/40 transition-colors">SIGNAL: {state.registry.signalLock ? 'LOCK' : 'LOST'}</span>
           </div>
         </div>
       </div>
