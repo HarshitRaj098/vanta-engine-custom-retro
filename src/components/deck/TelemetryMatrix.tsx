@@ -16,11 +16,11 @@ export const TelemetryMatrix = () => {
       setMetrics({
         cpu: Math.floor(Math.random() * 5) + (processes.length * 8) + 4,
         ram: Math.floor(Math.random() * 4) + (processes.length * 12) + 12,
-        temp: state.coreTemp,
+        temp: state.registry?.coreTemp || 38,
       });
     }, 2000);
     return () => clearInterval(interval);
-  }, [processes.length, state.coreTemp]);
+  }, [processes.length, state.registry?.coreTemp]);
 
   return (
     <div className="bg-black/40 border border-white/5 rounded-lg p-4 flex flex-col gap-4 relative overflow-hidden">
@@ -43,7 +43,7 @@ export const TelemetryMatrix = () => {
               <span className="text-muted-foreground/80 flex items-center gap-2">
                 <stat.icon className="w-3 h-3 text-white/20" /> {stat.label}
               </span>
-              <span className="text-white/60 font-code">{stat.value.toFixed(1)}%</span>
+              <span className="text-white/60 font-code">{(stat.value || 0).toFixed(1)}%</span>
             </div>
             <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
               <div 
@@ -58,7 +58,7 @@ export const TelemetryMatrix = () => {
       <div className="mt-2 pt-4 border-t border-white/5 space-y-3">
          <div className="flex justify-between items-center text-[8px] font-bold uppercase tracking-widest text-muted-foreground/60">
             <span className="flex items-center gap-2"><Zap className="w-2.5 h-2.5" /> Thermal Gradient</span>
-            <span className={cn("font-code", metrics.temp > 60 ? "text-destructive" : "text-primary")}>{metrics.temp.toFixed(1)}°C</span>
+            <span className={cn("font-code", (metrics.temp || 0) > 60 ? "text-destructive" : "text-primary")}>{(metrics.temp || 0).toFixed(1)}°C</span>
          </div>
          <div className="flex gap-[2px] h-6 items-end px-1">
             {Array.from({ length: 32 }).map((_, i) => (
