@@ -96,7 +96,6 @@ export const EngineProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: 'ADD_PROCESS', process: newProc });
     dispatch({ type: 'ADD_EVENT', event: { type: 'runtime:spawn', payload: { pid, type } } });
 
-    // Simulate startup
     setTimeout(() => {
       dispatch({ type: 'UPDATE_PROCESS', pid, updates: { status: 'running' } });
       dispatch({ type: 'ADD_LOG', pid, log: `[SYSTEM] Process ${name} (${pid}) started on port ${newProc.port || 'N/A'}`, stream: 'stdout' });
